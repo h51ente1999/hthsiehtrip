@@ -319,6 +319,17 @@ body.mlock{overflow:hidden}
 .of .ag.bil{box-shadow:inset 3px 0 0 var(--c);background:color-mix(in srgb,var(--c) 8%,transparent)}
 .of .chip.tyc.off{opacity:.45}
 .of .ag.gc{box-shadow:inset 3px 0 0 var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
+.of .gcrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.of .gcf{flex:1;min-width:0;display:grid;gap:5px}
+.of .gcf input{width:100%;font-size:.88rem}
+.of .gsw{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent);padding:0}
+.of .gsw:active{transform:scale(.9)}
+.of .gsw.sm{width:26px;height:26px}
+.of .gsw.sm.on{box-shadow:0 0 0 2px var(--ink)}
+.of .gx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
+.of .gx:active{background:var(--soft)}
+.of .gpal{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0 2px 38px}
+.of .ghex{width:92px;font-size:.82rem;padding:5px 8px}
 .of .ag.gc .tm{color:color-mix(in srgb,var(--c) 72%,var(--ink))}
 .of .day .ev.gc{background:color-mix(in srgb,var(--c) 18%,#fff);color:color-mix(in srgb,var(--c) 78%,#1d2333)}
 @media (max-width:600px){
@@ -575,7 +586,7 @@ function editBill(id){
 /* ---------- 備份 ---------- */
 var billsSettings=function(){
   var c=$("setCard");if(!c.hidden){c.hidden=true;return}c.hidden=false;$("editCard").hidden=true;
-  c.innerHTML='<h2>備份與還原</h2><p class="small muted" style="margin:0">一個檔案包含這一頁的全部：費用、貸款、詞彙、行事曆、待辦、便利貼。匯入時也吃得下以前各自分開匯出的舊備份。</p><div class="acts"><button class="btn pri" id="sExp" type="button">匯出全部備份</button><label class="btn" style="cursor:pointer">匯入備份<input type="file" id="sImp" accept="application/json,.json" hidden></label><button class="btn danger" id="sClr" type="button">清空費用資料</button></div><p class="small muted" style="margin:12px 0 0">詞彙、行事曆、待辦、便利貼是另外一份資料。<button class="btn sm" id="sOff" type="button" style="margin-left:6px">那邊的備份</button></p><p class="small muted" style="margin:10px 0 0">月曆可以把一本公開的 Google 日曆抓進來唯讀顯示。<button class="btn sm" id="sGcal" type="button" style="margin-left:6px">Google 日曆</button></p><div class="small" id="sMsg" style="margin-top:8px;color:var(--warn)"></div>';
+  c.innerHTML='<h2>備份與還原</h2><p class="small muted" style="margin:0">一個檔案包含這一頁的全部：費用、貸款、詞彙、行事曆、待辦、便利貼。匯入時也吃得下以前各自分開匯出的舊備份。</p><div class="acts"><button class="btn pri" id="sExp" type="button">匯出全部備份</button><label class="btn" style="cursor:pointer">匯入備份<input type="file" id="sImp" accept="application/json,.json" hidden></label><button class="btn danger" id="sClr" type="button">清空費用資料</button></div><p class="small muted" style="margin:10px 0 0">月曆可以把一本公開的 Google 日曆抓進來唯讀顯示。<button class="btn sm" id="sGcal" type="button" style="margin-left:6px">Google 日曆</button></p><div class="small" id="sMsg" style="margin-top:8px;color:var(--warn)"></div>';
   $("sExp").onclick=function(){var n=window.allExport();toast("已下載 "+n)};
   $("sImp").onchange=function(){
     var f=this.files[0];if(!f)return;var r=new FileReader();
@@ -585,7 +596,6 @@ var billsSettings=function(){
     })};
     r.readAsText(f);
   };
-  if($("sOff"))$("sOff").onclick=function(){c.hidden=true;if(window.officeSettings)window.officeSettings()};
   if($("sGcal"))$("sGcal").onclick=function(){c.hidden=true;if(window.gcalSettings)window.gcalSettings()};
   $("sClr").onclick=function(){arm2(this,"再按一次清空全部",function(){D={bills:[]};save();draw();c.hidden=true;toast("已清空")})};
 };
@@ -970,7 +980,7 @@ function step(n){$("stepFile").hidden=n!=="file";$("stepPw").hidden=n!=="pw";$("
 /* ---------- 資料：存在這台裝置（localStorage） ---------- */
 var OKEY="office-v1";
 function oData(){return {v:1,items:S.items,cats:S.cats,lists:S.lists,events:S.plan.events,todos:S.plan.todos,types:S.plan.types,notes:S.plan.notes,
-  gcal:(typeof G!=="undefined"&&G.id&&G.key)?{id:G.id,key:G.key}:null}}
+  gcal:(typeof G!=="undefined"&&G.key&&G.cals.length)?{key:G.key,cals:G.cals}:null}}
 function oApply(x){
   x=x&&typeof x==="object"?x:{};
   try{loadPhrases({items:Array.isArray(x.items)?x.items:[],cats:x.cats,lists:x.lists})}
@@ -1373,7 +1383,7 @@ function download(text,name){
 }
 function officeSettings(){
   modal('<h2>詞彙・行事曆・便利貼</h2>'+
-    '<p class="note" style="margin-top:2px">這三項資料只存在這台裝置的瀏覽器裡，不會跟著雲端同步。換手機或清掉瀏覽資料前，請先匯出備份——匯出的那一個檔案就包含這一頁的全部資料。</p>'+
+    '<p class="note" style="margin-top:2px">登入後這三項會跟費用、貸款一起同步到你的其他裝置。沒登入就只存在這台，記得偶爾匯出備份——匯出的那一個檔案包含這一頁的全部資料。</p>'+
     '<div class="row"><button class="btn" type="button" id="oLists">選項清單</button><button class="btn" type="button" id="oTypes">事件種類</button></div>'+
     '<div class="row"><button class="btn pri" type="button" id="oExp">匯出全部備份</button><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center;justify-content:center">匯入備份<input type="file" id="oImp" accept="application/json,.json" hidden></label></div>'+
     '<div class="row"><button class="btn danger" type="button" id="oClr">清空這三項資料</button><button class="btn" type="button" id="oClose">關閉</button></div>'+
@@ -1452,13 +1462,25 @@ var lastDay=todayYMD();
 setInterval(function(){var t=todayYMD();if(t===lastDay||!S.kA)return;lastDay=t;updateBadge();if(S.tab==="a"){renderCal();renderTodos()}},60000);
 
 
-/* ---------- Google 日曆（唯讀：公開日曆 + API 金鑰） ---------- */
-var GK="gcal-v1",GCOL="#3f8f6f",G={id:"",key:"",ts:0,ev:[]},GMAP={},GBUSY=false;
-function gOn(){return !!(G.id&&G.key)}
+/* ---------- Google 日曆（唯讀：公開日曆 + 一把 API 金鑰，可以放很多本） ---------- */
+var GK="gcal-v1",GCOL="#3f8f6f";
+var GPAL=["#3f8f6f","#5a8dbd","#8570b4","#c0533f","#c98a2e","#4a9aa5","#a05a86","#6b7a8f"];
+var G={key:"",cals:[],ts:0,ev:[]},GMAP={},GBUSY=false;
+function gOn(){return !!(G.key&&G.cals.length)}
+function gCal(k){for(var i=0;i<G.cals.length;i++)if(G.cals[i].id===k)return G.cals[i];return null}
+function gHid(k){return !!S.hideTy["$g:"+k]}
 function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}}
+function gColOK(c){c=String(c||"").trim();if(/^[0-9a-fA-F]{6}$/.test(c))c="#"+c;return /^#[0-9a-fA-F]{6}$/.test(c)?c.toLowerCase():""}
 function gLoad(){
-  try{var x=JSON.parse(localStorage.getItem(GK)||"null");
-    if(x&&typeof x==="object")G={id:String(x.id||""),key:String(x.key||""),ts:+x.ts||0,ev:Array.isArray(x.ev)?x.ev:[]};
+  try{
+    var x=JSON.parse(localStorage.getItem(GK)||"null");
+    if(x&&typeof x==="object"){
+      G={key:String(x.key||""),cals:[],ts:+x.ts||0,ev:Array.isArray(x.ev)?x.ev:[]};
+      if(Array.isArray(x.cals))G.cals=x.cals.map(function(c,i){
+        return {id:String((c&&c.id)||""),name:String((c&&c.name)||"").slice(0,12)||("日曆 "+(i+1)),color:gColOK(c&&c.color)||GPAL[i%GPAL.length]};
+      }).filter(function(c){return c.id});
+      else if(x.id){G.cals=[{id:String(x.id),name:"Google",color:GCOL}];gSave()}   /* 舊版：只有一本，順手改寫成新格式 */
+    }
   }catch(e){}
   gIndex();
 }
@@ -1467,9 +1489,14 @@ function gIndex(){
   G.ev.forEach(function(e){(GMAP[e.d]=GMAP[e.d]||[]).push(e)});
   Object.keys(GMAP).forEach(function(k){GMAP[k].sort(function(a,b){return String(a.t||"zz").localeCompare(String(b.t||"zz"))})});
 }
-function gDay(v){return (!gOn()||S.hideTy["$g"])?[]:(GMAP[v]||[])}
+function gDay(v){
+  if(!gOn())return [];
+  return (GMAP[v]||[]).filter(function(e){return !gHid(e.k)&&gCal(e.k)}).map(function(e){
+    var c=gCal(e.k);return {d:e.d,t:e.t,x:e.x,lo:e.lo,p:e.p,k:e.k,co:c.color,cn:c.name};
+  });
+}
 function ymd2(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function gParse(items){
+function gParse(items,cid){
   var out=[];
   (items||[]).forEach(function(it){
     if(!it||it.status==="cancelled")return;
@@ -1488,10 +1515,24 @@ function gParse(items){
     for(var i=0;i<=n;i++){
       var d=new Date(sd);d.setDate(d.getDate()+i);
       out.push({d:ymd2(d),t:i===0?tm:"",x:String(it.summary||"（無標題）").slice(0,80),
-        lo:String(it.location||"").slice(0,60),p:n>0?(i+1)+"/"+(n+1)+" 天":""});
+        lo:String(it.location||"").slice(0,60),p:n>0?(i+1)+"/"+(n+1)+" 天":"",k:cid});
     }
   });
   return out;
+}
+function gErrTxt(st,detail,nm){
+  return (nm?nm+"：":"")+(st===404?"找不到這本日曆，ID 可能打錯了":
+    st===403?"讀不到，這本可能不是「公開」，或金鑰沒啟用 Calendar API／限制了來源網址":
+    "抓不到（"+detail+"）");
+}
+async function gOne(c,tmin,tmax){
+  var u="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(c.id)+"/events"+
+    "?key="+encodeURIComponent(G.key)+"&singleEvents=true&orderBy=startTime&maxResults=2500"+
+    "&timeMin="+tmin+"&timeMax="+tmax;
+  var r=await fetch(u,{cache:"no-store"}),j=null;
+  try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(gErrTxt(r.status,(j&&j.error&&j.error.message)||("HTTP "+r.status),c.name));
+  return gParse(j&&j.items,c.id);
 }
 async function gFetch(silent){
   if(!gOn()||GBUSY)return false;
@@ -1499,25 +1540,17 @@ async function gFetch(silent){
   var a=new Date(),b=new Date();
   a.setDate(1);a.setMonth(a.getMonth()-2);
   b.setDate(1);b.setMonth(b.getMonth()+14);
-  var u="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(G.id)+"/events"+
-    "?key="+encodeURIComponent(G.key)+"&singleEvents=true&orderBy=startTime&maxResults=2500"+
-    "&timeMin="+a.toISOString()+"&timeMax="+b.toISOString();
+  var tmin=a.toISOString(),tmax=b.toISOString(),all=[],bad=[],got=0;
   try{
-    var r=await fetch(u,{cache:"no-store"}),j=null;
-    try{j=await r.json()}catch(e){}
-    if(!r.ok){
-      var detail=(j&&j.error&&j.error.message)||("HTTP "+r.status);
-      throw new Error(r.status===404?"找不到這本日曆，日曆 ID 可能打錯了。":
-        r.status===403?"讀不到：這本日曆可能不是「公開」，或金鑰沒啟用 Calendar API／限制了來源網址。":
-        r.status===400?"參數有問題（"+detail+"）":"抓不到（"+detail+"）");
+    for(var i=0;i<G.cals.length;i++){
+      try{all=all.concat(await gOne(G.cals[i],tmin,tmax));got++}
+      catch(e){bad.push(e.message||"失敗")}
     }
-    G.ev=gParse(j&&j.items);G.ts=Date.now();gSave();gIndex();
+    if(!got&&bad.length){if(!silent)toast(bad[0]);return false}
+    G.ev=all;G.ts=Date.now();gSave();gIndex();
     if(S.tab==="a")renderCal();
-    if(!silent)toast("已更新，抓到 "+G.ev.length+" 天份的事件");
+    if(!silent)toast(bad.length?("更新了 "+got+" 本，"+bad[0]):("已更新 "+got+" 本日曆"));
     return true;
-  }catch(e){
-    if(!silent)toast(e.message||"連不上 Google");
-    return false;
   }finally{GBUSY=false}
 }
 function gWhen(){
@@ -1529,40 +1562,84 @@ function gWhen(){
   return h<24?(h+" 小時前更新"):(Math.round(h/24)+" 天前更新");
 }
 function gcalSettings(){
+  var W=G.cals.map(function(c){return {id:c.id,name:c.name,color:c.color}}),PICK=-1;
+  function readBack(){
+    W.forEach(function(c,i){
+      var a=$("gN"+i),b=$("gI"+i);
+      if(a)c.name=a.value.slice(0,12);
+      if(b)c.id=b.value.trim();
+    });
+  }
+  function rowsHtml(){
+    if(!W.length)return '<p class="note" style="margin:6px 0">還沒有日曆，按下面「加一本」。</p>';
+    return W.map(function(c,i){
+      var pal=(PICK===i)?('<div class="gpal">'+GPAL.map(function(x){
+          return '<button type="button" class="gsw sm'+(x===c.color?" on":"")+'" data-col="'+i+"|"+x+'" style="--c:'+x+'" aria-label="'+x+'"></button>';
+        }).join("")+'<input type="text" class="ghex" id="gH'+i+'" value="'+esc(c.color)+'" maxlength="7" spellcheck="false" aria-label="色碼"></div>'):"";
+      return '<div class="gcrow">'+
+        '<button type="button" class="gsw" data-sw="'+i+'" style="--c:'+esc(c.color)+'" aria-label="換顏色" title="換顏色"></button>'+
+        '<div class="gcf"><input type="text" id="gN'+i+'" value="'+esc(c.name)+'" placeholder="名稱，例如：公司" maxlength="12">'+
+        '<input type="text" id="gI'+i+'" value="'+esc(c.id)+'" placeholder="日曆 ID（…@group.calendar.google.com）" spellcheck="false" autocomplete="off"></div>'+
+        '<button type="button" class="gx" data-del="'+i+'" aria-label="刪掉這本">'+
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
+        '</div>'+pal;
+    }).join("");
+  }
+  function paint(){
+    var box=$("gList");if(!box)return;
+    box.innerHTML=rowsHtml();
+    [].forEach.call(box.querySelectorAll("[data-sw]"),function(b){
+      b.onclick=function(){readBack();PICK=(PICK===+b.dataset.sw)?-1:+b.dataset.sw;paint()};
+    });
+    [].forEach.call(box.querySelectorAll("[data-del]"),function(b){
+      b.onclick=function(){readBack();W.splice(+b.dataset.del,1);PICK=-1;paint()};
+    });
+    [].forEach.call(box.querySelectorAll("[data-col]"),function(b){
+      b.onclick=function(){var a=b.dataset.col.split("|");readBack();W[+a[0]].color=a[1];PICK=-1;paint()};
+    });
+    if(PICK>=0&&$("gH"+PICK)){
+      var h=$("gH"+PICK);
+      h.oninput=function(){var v=gColOK(this.value);if(v){W[PICK].color=v;var sw=box.querySelector('[data-sw="'+PICK+'"]');if(sw)sw.style.setProperty("--c",v)}};
+      h.onblur=function(){this.value=W[PICK]?W[PICK].color:""};
+    }
+  }
   modal('<h2>Google 日曆</h2>'+
-    '<p class="note" style="margin-top:2px">把一本<b>設成公開</b>的 Google 日曆抓進月曆，唯讀顯示，不會改到 Google 那邊，也不用登入。</p>'+
-    '<label class="fld">日曆 ID<input id="gId" type="text" autocomplete="off" spellcheck="false" placeholder="xxxxx@group.calendar.google.com" value="'+esc(G.id)+'"></label>'+
+    '<p class="note" style="margin-top:2px">把<b>設成公開</b>的 Google 日曆抓進月曆，唯讀顯示。金鑰填一次就好，所有日曆共用。</p>'+
     '<label class="fld">API 金鑰<input id="gKey" type="text" autocomplete="off" spellcheck="false" placeholder="AIza…" value="'+esc(G.key)+'"></label>'+
-    '<div class="note" id="gSt">'+(gOn()?("目前有 "+G.ev.length+" 筆・"+gWhen()):"還沒設定")+'</div>'+
-    '<div class="row"><button class="btn pri" type="button" id="gGo">儲存並更新</button><button class="btn" type="button" id="gNow">只更新</button></div>'+
-    '<div class="row"><button class="btn danger" type="button" id="gDel">移除連線</button><button class="btn" type="button" id="gClose">關閉</button></div>'+
-    '<details style="margin-top:10px"><summary class="note" style="cursor:pointer">怎麼拿到這兩個？</summary>'+
+    '<div id="gList"></div>'+
+    '<div class="row"><button class="btn" type="button" id="gAdd">＋ 加一本</button></div>'+
+    '<div class="note" id="gSt">'+(gOn()?(G.cals.length+" 本・"+G.ev.length+" 筆・"+gWhen()):"還沒設定")+'</div>'+
+    '<div class="row"><button class="btn pri" type="button" id="gGo">儲存並更新</button><button class="btn" type="button" id="gClose">關閉</button></div>'+
+    '<details style="margin-top:10px"><summary class="note" style="cursor:pointer">日曆 ID 和金鑰怎麼拿？</summary>'+
     '<ol class="note" style="margin:8px 0 0;padding-left:1.2em;line-height:1.9">'+
-    '<li>Google 日曆左側「其他日曆 ＋」→ 建立新日曆，例如「同步用」。</li>'+
-    '<li>進入那本日曆的設定 → 存取權限 → 勾「公開提供」（會跳警告，按確定）。</li>'+
-    '<li>同一頁往下找「整合日曆」→ 複製<b>日曆 ID</b>。</li>'+
-    '<li>Google Cloud Console → 選 hthsieh-7b870 專案 → 啟用「Google Calendar API」。</li>'+
-    '<li>憑證 → 建立 API 金鑰 → 限制：網站 '+esc(location.host||"hthsieh.com")+'/*，API 只勾 Calendar API → 複製金鑰。</li>'+
+    '<li>Google 日曆左側「其他日曆 ＋」→ 建立新日曆。</li>'+
+    '<li>那本日曆的設定 → 存取權限 → 勾「公開提供」（會跳警告，按確定）。</li>'+
+    '<li>同一頁往下找「整合日曆」→ 複製<b>日曆 ID</b>。要幾本就重複幾次。</li>'+
+    '<li>Google Cloud Console → 選 hthsieh-7b870 → 啟用「Google Calendar API」。</li>'+
+    '<li>憑證 → 建立 API 金鑰 → 限制：網站 '+esc(location.host||"hthsieh.com")+'/*，API 只勾 Calendar API。</li>'+
     '</ol></details>',
   function(){
+    paint();
     $("gClose").onclick=closeModal;
-    function st(t){$("gSt").textContent=t}
-    async function go(save){
-      var id=$("gId").value.trim(),k=$("gKey").value.trim();
-      if(save){G.id=id;G.key=k;gSave()}
-      if(!gOn()){st("日曆 ID 和 API 金鑰都要填。");return}
-      st("更新中…");
+    $("gAdd").onclick=function(){
+      readBack();
+      W.push({id:"",name:"日曆 "+(W.length+1),color:GPAL[W.length%GPAL.length]});
+      PICK=-1;paint();
+      var n=$("gI"+(W.length-1));if(n)n.focus();
+    };
+    $("gGo").onclick=async function(){
+      readBack();
+      var key=$("gKey").value.trim(),cals=W.filter(function(c){return c.id});
+      G.key=key;
+      G.cals=cals.map(function(c,i){return {id:c.id,name:c.name||("日曆 "+(i+1)),color:gColOK(c.color)||GPAL[i%GPAL.length]}});
+      /* 刪掉的日曆，事件也一起清掉 */
+      G.ev=G.ev.filter(function(e){return gCal(e.k)});
+      gSave();gIndex();
+      if(S.tab==="a")renderCal();
+      if(!gOn()){$("gSt").textContent=key?"至少要有一本填了日曆 ID。":"要填 API 金鑰。";return}
+      $("gSt").textContent="更新中…";
       var ok=await gFetch(false);
-      st(ok?("目前有 "+G.ev.length+" 筆・"+gWhen()):"更新失敗，看上面跳出來的訊息。");
-      if(ok&&S.tab==="a")renderCal();
-    }
-    $("gGo").onclick=function(){go(true)};
-    $("gNow").onclick=function(){go(false)};
-    var armed=false;
-    $("gDel").onclick=function(){
-      if(!armed){armed=true;this.textContent="再按一次移除";return}
-      G={id:"",key:"",ts:0,ev:[]};gSave();gIndex();closeModal();
-      if(S.tab==="a")renderCal();toast("已移除 Google 日曆");
+      $("gSt").textContent=ok?(G.cals.length+" 本・"+G.ev.length+" 筆・"+gWhen()):"更新失敗，看上面跳出來的訊息。";
     };
   });
 }
@@ -1584,12 +1661,13 @@ function renderLegend(){
     var bc=tyChip("款項","#8570b4",false,function(){S.hideTy["$b"]=!S.hideTy["$b"];renderCal()},S.hideTy["$b"]?"off":"");
     bc.setAttribute("aria-pressed",S.hideTy["$b"]?"false":"true");bc.title=S.hideTy["$b"]?"在月曆上顯示款項":"在月曆上隱藏款項";L.appendChild(bc);
   }
-  if(gOn()){
-    var gcc=tyChip("Google",GCOL,false,function(){S.hideTy["$g"]=!S.hideTy["$g"];renderCal()},S.hideTy["$g"]?"off":"");
-    gcc.setAttribute("aria-pressed",S.hideTy["$g"]?"false":"true");
-    gcc.title=(S.hideTy["$g"]?"顯示":"隱藏")+" Google 日曆的事件・"+gWhen();
+  if(gOn())G.cals.forEach(function(c){
+    var hid=gHid(c.id);
+    var gcc=tyChip(c.name,c.color,false,function(){S.hideTy["$g:"+c.id]=!hid;renderCal()},hid?"off":"");
+    gcc.setAttribute("aria-pressed",hid?"false":"true");
+    gcc.title=(hid?"顯示":"隱藏")+"「"+c.name+"」的事件・"+gWhen();
     L.appendChild(gcc);
-  }
+  });
   var mg=chip("",false,openTypes,"mg");mg.innerHTML=ico("folder",14)+"<span>管理種類</span>";L.appendChild(mg);
 }
 function dayData(v){
@@ -1613,7 +1691,7 @@ function renderCal(){
     var dd=dayData(v);
     var list=dd.bl.map(function(x){return {t:(x.type==="debit"?"":"轉 ")+x.name,c:"ev bil"+(x.type==="debit"?"":" rm"),col:x.color}})
       .concat(dd.ev.map(function(e){var ty=findType(e.type);return {t:(e.time?e.time+" ":"")+e.title,c:"ev"+(ty?" ty":""),col:ty&&ty.color}}))
-      .concat(dd.gc.map(function(e){return {t:(e.t?e.t+" ":"")+e.x,c:"ev ty gc",col:GCOL}}))
+      .concat(dd.gc.map(function(e){return {t:(e.t?e.t+" ":"")+e.x,c:"ev ty gc",col:e.co}}))
       .concat(dd.td.map(function(t){return {t:t.text.split("\n")[0],c:"ev td"+(v<=today?" late":"")}}));
     var hol=window.BILLS?window.BILLS.offName(v):"";
     if(hol)b.classList.add("off");
@@ -1642,9 +1720,11 @@ function renderAgenda(){
   if(dd.gc.length){
     L.appendChild(el("div","sec","Google 日曆"));
     dd.gc.forEach(function(e){
-      var r=el("div","ag ev ty gc");r.style.setProperty("--c",GCOL);
+      var r=el("div","ag ev ty gc");r.style.setProperty("--c",e.co);
       r.appendChild(el("div","tm",e.t||"整天"));
-      var bx=el("div","bx");bx.appendChild(el("div","",e.x));
+      var bx=el("div","bx");
+      if(G.cals.length>1)bx.appendChild(el("span","tyl",e.cn));
+      bx.appendChild(el("div","",e.x));
       var sub=[];if(e.lo)sub.push(e.lo);if(e.p)sub.push(e.p);
       if(sub.length)bx.appendChild(el("div","sm",sub.join("・")));
       r.appendChild(bx);L.appendChild(r);
@@ -2010,14 +2090,20 @@ document.addEventListener("keydown",function(e){
 
 /* ---------- 開機 ---------- */
 oLoad();gLoad();enterMain();
-if(gOn()&&Date.now()-G.ts>18e5)setTimeout(function(){gFetch(true)},1200);
+if(gOn()&&Date.now()-G.ts>6e4)setTimeout(function(){gFetch(true)},1200);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&gOn()&&Date.now()-G.ts>6e5)gFetch(true);
+});
 window.officeTab=setTab;
 window.officeGet=oData;
 window.officeApply=function(o){
   oApply(o);oSave();
   if(o&&o.gcal&&typeof o.gcal==="object"){
-    var id=String(o.gcal.id||""),k=String(o.gcal.key||"");
-    if(id&&k&&(id!==G.id||k!==G.key)){G.id=id;G.key=k;G.ts=0;gSave();setTimeout(function(){gFetch(true)},800)}
+    var k=String(o.gcal.key||""),cs=Array.isArray(o.gcal.cals)?o.gcal.cals:(o.gcal.id?[{id:o.gcal.id,name:"Google",color:GCOL}]:[]);
+    cs=cs.map(function(c,i){return {id:String((c&&c.id)||""),name:String((c&&c.name)||("日曆 "+(i+1))).slice(0,12),color:gColOK(c&&c.color)||GPAL[i%GPAL.length]}}).filter(function(c){return c.id});
+    if(k&&cs.length&&JSON.stringify({k:k,c:cs})!==JSON.stringify({k:G.key,c:G.cals})){
+      G.key=k;G.cals=cs;G.ts=0;gSave();gIndex();setTimeout(function(){gFetch(true)},800);
+    }
   }
   setTab(S.tab);
 };
