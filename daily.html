@@ -324,6 +324,7 @@ body.mlock{overflow:hidden}
 .of .ag .cdb:active{transform:scale(.94)}
 .of .ag .cdb[disabled]{opacity:.55}
 .of .day .ev.cdm{background:color-mix(in srgb,var(--c) 20%,#fff);color:color-mix(in srgb,var(--c) 80%,#1d2333);font-weight:600}
+.of .day .ev.mt{border-radius:4px}
 .of .gcrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .of .gcf{flex:1;min-width:0;display:grid;gap:5px}
 .of .gcf input{width:100%;font-size:.88rem}
@@ -1068,7 +1069,7 @@ function normPlan(d){
   });
   (Array.isArray(d.events)?d.events:[]).forEach(function(e){
     if(!e||!isYMD(e.date)||typeof e.title!=="string"||!e.title.trim())return;
-    ev.push({id:typeof e.id==="string"&&e.id?e.id:uid(),date:e.date,time:typeof e.time==="string"&&/^\d{2}:\d{2}$/.test(e.time)?e.time:"",title:e.title,note:typeof e.note==="string"?e.note:"",type:typeof e.type==="string"&&tid[e.type]?e.type:""});
+    ev.push({id:typeof e.id==="string"&&e.id?e.id:uid(),date:e.date,end:(isYMD(e.end)&&e.end>e.date)?e.end:"",time:typeof e.time==="string"&&/^\d{2}:\d{2}$/.test(e.time)?e.time:"",title:e.title,note:typeof e.note==="string"?e.note:"",type:typeof e.type==="string"&&tid[e.type]?e.type:""});
   });
   (Array.isArray(d.todos)?d.todos:[]).forEach(function(t){
     if(!t||typeof t.text!=="string"||!t.text.trim())return;
@@ -1538,7 +1539,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="n"||e.key==="N"||e.code==="KeyN"){e.preventDefault();addHere()}
   else if(e.code==="Digit1"||e.key==="1"){e.preventDefault();goTab("p")}
   else if(e.code==="Digit2"||e.key==="2"){e.preventDefault();goTab("a")}
-  else if(e.code==="Digit3"||e.key==="3"){e.preventDefault();goTab("n")}
+  else if(e.code==="Digit3"||e.key==="3"){e.preventDefault();if(window.setView)window.setView("repay")}
 });
 
 /* ---------- 匯出／匯入（純文字 JSON） ---------- */
@@ -1843,9 +1844,15 @@ function renderLegend(){
   });
   var mg=chip("",false,openTypes,"mg");mg.innerHTML=ico("folder",14)+"<span>管理種類</span>";L.appendChild(mg);
 }
+function mdW(v){var d=new Date(v+"T00:00:00");return (d.getMonth()+1)+"/"+d.getDate()}
+function dayGap(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)}
+function evSpan(e,v){
+  if(!e.end||e.end<=e.date)return {tot:1,i:1};
+  return {tot:dayGap(e.date,e.end)+1,i:dayGap(e.date,v)+1};
+}
 function dayData(v){
   return {
-    ev:S.plan.events.filter(function(e){return e.date===v&&!S.hideTy[tyKey(e)]}).sort(function(a,b){return (a.time||"99").localeCompare(b.time||"99")}),
+    ev:S.plan.events.filter(function(e){return e.date<=v&&(e.end||e.date)>=v&&!S.hideTy[tyKey(e)]}).sort(function(a,b){return (a.time||"99").localeCompare(b.time||"99")}),
     td:S.plan.todos.filter(function(t){return !t.done&&todoDue(t)===v}).sort(function(a,b){return a.pri-b.pri}),
     bl:(S.hideTy["$b"]||!window.BILLS)?[]:window.BILLS.dayItems(v),
     gc:gDay(v),
@@ -1864,7 +1871,10 @@ function renderCal(){
     var b=el("button","day"+(d.getMonth()!==m?" out":"")+(v===today?" today":"")+(v===S.cSel?" sel":""));b.type="button";b.dataset.d=v;
     var dd=dayData(v);
     var list=dd.bl.map(function(x){return {t:(x.type==="debit"?"":"轉 ")+x.name,c:"ev bil"+(x.type==="debit"?"":" rm"),col:x.color}})
-      .concat(dd.ev.map(function(e){var ty=findType(e.type);return {t:(e.time?e.time+" ":"")+e.title,c:"ev"+(ty?" ty":""),col:ty&&ty.color}}))
+      .concat(dd.ev.map(function(e){
+        var ty=findType(e.type),sp=evSpan(e,v);
+        return {t:((sp.i===1&&e.time)?e.time+" ":"")+e.title+(sp.tot>1?" "+sp.i+"/"+sp.tot:""),c:"ev"+(ty?" ty":"")+(sp.tot>1?" mt":""),col:ty&&ty.color};
+      }))
       .concat(dd.gc.map(function(e){return {t:(e.t?e.t+" ":"")+e.x,c:"ev ty gc",col:e.co}}))
       .concat(dd.cd.map(function(x){return {t:x.name,c:"ev ty cdm",col:CDCOL}}))
       .concat(dd.td.map(function(t){return {t:t.text.split("\n")[0],c:"ev td"+(v<=today?" late":"")}}));
@@ -1887,8 +1897,14 @@ function renderAgenda(){
   $("aTitle").textContent=rocW(v)+(v===today?" 今天":"");
   dd.ev.forEach(function(e){
     var ty=findType(e.type),r=el("div","ag ev"+(ty?" ty":""));r.tabIndex=0;r.setAttribute("role","button");if(ty)r.style.setProperty("--c",ty.color);
-    r.appendChild(el("div","tm",e.time||"整天"));
-    var bx=el("div","bx");if(ty)bx.appendChild(el("span","tyl",ty.name));bx.appendChild(el("div","",e.title));if(e.note)bx.appendChild(el("div","sm",e.note));r.appendChild(bx);
+    var sp=evSpan(e,v);
+    r.appendChild(el("div","tm",sp.tot>1?(sp.i===1&&e.time?e.time:(sp.i+"/"+sp.tot+" 天")):(e.time||"整天")));
+    var bx=el("div","bx");if(ty)bx.appendChild(el("span","tyl",ty.name));bx.appendChild(el("div","",e.title));
+    var sub=[];
+    if(sp.tot>1)sub.push(mdW(e.date)+"–"+mdW(e.end)+"・共 "+sp.tot+" 天");
+    if(e.note)sub.push(e.note);
+    if(sub.length)bx.appendChild(el("div","sm",sub.join("　")));
+    r.appendChild(bx);
     r.onclick=function(){openEvent(e.id)};r.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();openEvent(e.id)}};
     L.appendChild(r);
   });
@@ -1953,13 +1969,15 @@ function openEvent(id,date){
     '<label class="fld">標題<input id="vT" maxlength="200"></label>'+
     '<div class="fld">種類<div class="opts" id="vTy"></div></div>'+
     '<div class="two"><label class="fld">日期<input id="vD" type="date"></label><label class="fld">時間（可留空）<input id="vTm" type="time"></label></div>'+
+    '<label class="fld">結束日期（跨多天才填）<input id="vD2" type="date"></label>'+
     '<label class="fld">備註<textarea id="vN" maxlength="5000" style="min-height:80px"></textarea></label>'+
     '<div class="err" id="vErr" role="alert"></div>'+
     '<div class="row"><button class="btn" type="button" id="vCdBtn">設為倒數日</button></div>'+
     '<div class="row">'+(e?'<button class="btn danger" type="button" id="vDel">刪除</button>':'')+'<button class="btn" type="button" id="vCancel">取消</button><button class="btn pri" type="button" id="vOk">儲存</button></div>',
   function(m){
     ["vT","vN"].forEach(function(i){noLeak($(i))});
-    $("vT").value=e?e.title:"";$("vD").value=e?e.date:(date||todayYMD());$("vTm").value=e?e.time:"";$("vN").value=e?e.note:"";
+    $("vT").value=e?e.title:"";$("vD").value=e?e.date:(date||todayYMD());$("vD2").value=(e&&e.end)||"";$("vTm").value=e?e.time:"";$("vN").value=e?e.note:"";
+    $("vD").onchange=function(){var m=$("vD2");if(m.value&&m.value<this.value)m.value=""};
     var ty=e?tyKey(e):"";
     function drawTy(){var box=$("vTy");box.textContent="";
       box.appendChild(tyChip("無","",!ty,function(){ty="";drawTy()},"none"));
@@ -1979,7 +1997,10 @@ function openEvent(id,date){
       var t=$("vT").value.trim(),d=$("vD").value;
       if(!t){$("vErr").textContent="請輸入標題。";return}
       if(!isYMD(d)){$("vErr").textContent="請選擇日期。";return}
-      var o=e||{id:uid()};o.title=t;o.date=d;o.time=$("vTm").value||"";o.note=$("vN").value;o.type=ty;
+      var d2=$("vD2").value;
+      if(d2&&!isYMD(d2)){$("vErr").textContent="結束日期不對。";return}
+      if(d2&&d2<d){$("vErr").textContent="結束日期不能早於開始日期。";return}
+      var o=e||{id:uid()};o.title=t;o.date=d;o.end=(d2&&d2>d)?d2:"";o.time=$("vTm").value||"";o.note=$("vN").value;o.type=ty;
       if(!e)S.plan.events.push(o);
       S.cSel=d;var dt=dOf(d);S.cy=dt.getFullYear();S.cm=dt.getMonth();
       markDirty();closeModal();refreshPlan();toast(e?"已更新":"已新增");
@@ -2264,8 +2285,8 @@ function openHelp(){
     '<tr><td>'+K("/")+' '+K("Ctrl+K")+'</td><td>跳到搜尋框</td></tr>'+
     '<tr><td>'+K("↑")+' '+K("↓")+' '+K("Enter")+'</td><td>在搜尋框選擇並複製</td></tr>'+
     '<tr><td>'+K("Shift+Enter")+'</td><td>在搜尋框：以搜尋字新增</td></tr>'+
-    '<tr><td>'+K("Alt+1")+' '+K("Alt+2")+' '+K("Alt+3")+'</td><td>切換到詞彙／行事曆／便利貼</td></tr>'+
-    '<tr><td>'+K("Alt+N")+'</td><td>在目前頁面新增（詞彙、事件、便利貼）</td></tr>'+
+    '<tr><td>'+K("Alt+1")+' '+K("Alt+2")+' '+K("Alt+3")+'</td><td>切換到剪貼簿／行事曆／貸款</td></tr>'+
+    '<tr><td>'+K("Alt+N")+'</td><td>在目前頁面新增（詞彙或事件）</td></tr>'+
     '<tr><td>'+K("Ctrl+V")+'</td><td>游標不在輸入欄時，直接新增剪貼簿內容</td></tr>'+
     '<tr><td>'+K("Enter")+' / '+K("Shift+Enter")+'</td><td>快速新增欄：加入／換行</td></tr>'+
     '<tr><td>'+K("Ctrl+Enter")+'</td><td>編輯視窗儲存；帶入視窗複製</td></tr>'+
