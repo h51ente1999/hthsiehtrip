@@ -258,6 +258,12 @@ body.mlock{overflow:hidden}
 .eq .zero{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .tsum div[data-tip]{cursor:help}
 .tsum div[data-tip]:hover,.tsum div[data-tip]:focus-visible{background:color-mix(in srgb,var(--accent) 12%,var(--soft));outline:none}
+.sgh{display:flex;align-items:baseline;gap:9px;margin:18px 0 8px}
+.sgh:first-of-type{margin-top:12px}
+.sgh b{font-size:.92rem;font-weight:700;white-space:nowrap}
+.sgh span{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgh::after{content:"";flex:1;min-width:12px;height:1px;background:color-mix(in srgb,var(--line) 55%,transparent)}
+@media (max-width:420px){.sgh span{display:none}}
 #tip{position:fixed;left:-9999px;top:0;z-index:70;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--surface);font-size:.82rem;line-height:1.65;padding:10px 13px;border-radius:11px;box-shadow:0 10px 30px -12px rgba(0,0,0,.55);opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease;pointer-events:none}
 #tip.on{opacity:1;transform:none}
 .gtab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
@@ -506,6 +512,7 @@ var TIPS={
   "計畫盈虧比":"進場當下「目標距離 ÷ 停損距離」的平均，也就是你計畫中的賺賠比。拿它跟上面實際的盈虧比對照，就知道計畫和執行差多少。"
 };
 function tipa(k){return TIPS[k]?' data-tip="'+esc(TIPS[k])+'" tabindex="0"':''}
+function grp(t,sub,tiles){return tiles?'<div class="sgh"><b>'+t+'</b><span>'+sub+'</span></div><div class="tsum">'+tiles+'</div>':""}
 function tile(v,label,cls,key){return '<div'+tipa(key||label)+'><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b><small>'+esc(label)+'</small></div>'}
 var TIPEL=null;
 function tipBox(){if(!TIPEL){TIPEL=document.createElement("div");TIPEL.id="tip";TIPEL.setAttribute("role","tooltip");document.body.appendChild(TIPEL)}return TIPEL}
@@ -850,26 +857,26 @@ function drawStat(){
     var o=statsOf(list,cur);
     if(!o.n)return;
     h+='<h2>'+cur+'　'+(F.range==="w"?"本週":F.range==="m"?"本月":"全部")+'</h2>'+
-      '<div class="tsum">'+
-      tile(esc(money(o.sum,cur)),"總損益",(o.sum>0?"win":o.sum<0?"lose":""))+
-      tile(o.n,"筆")+
-      tile(Math.round(o.rate*100)+"%","勝率")+
-      tile(o.pf===Infinity?"∞":(Math.round(o.pf*100)/100),"獲利因子")+
-      tile(esc(money(o.exp,cur)),"每筆期望值",(o.exp>0?"win":o.exp<0?"lose":""))+
-      tile(esc(money(o.avgW,cur)),"平均獲利",(o.win?"win":""))+
-      tile(esc(money(-o.avgL,cur)),"平均虧損",(o.lose?"lose":""))+
-      tile(o.avgL?Math.round(o.avgW/o.avgL*100)/100:"—","盈虧比")+
-      tile(esc(money(o.best,cur)),"最大單筆獲利",(o.best>0?"win":""))+
-      tile(esc(money(o.worst,cur)),"最大單筆虧損",(o.worst<0?"lose":""))+
-      tile(o.streakW+" / "+o.streakL,"最長連勝／連虧")+
-      tile(o.avgR!=null?(Math.round(o.avgR*100)/100)+"R":"—","平均 R")+
-      tile(esc(money(o.fee,cur)),"手續費與稅")+
-      (o.tgN?(
+      grp("成果","這段期間實際賺了多少",
+        tile(esc(money(o.sum,cur)),"總損益",(o.sum>0?"win":o.sum<0?"lose":""))+
+        tile(o.n,"筆")+
+        tile(esc(money(o.exp,cur)),"每筆期望值",(o.exp>0?"win":o.exp<0?"lose":""))+
+        tile(esc(money(o.fee,cur)),"手續費與稅"))+
+      grp("賺賠結構","靠勝率還是靠賺賠比在賺",
+        tile(Math.round(o.rate*100)+"%","勝率")+
+        tile(o.avgL?Math.round(o.avgW/o.avgL*100)/100:"—","盈虧比")+
+        tile(o.pf===Infinity?"∞":(Math.round(o.pf*100)/100),"獲利因子")+
+        tile(esc(money(o.avgW,cur)),"平均獲利",(o.win?"win":""))+
+        tile(esc(money(-o.avgL,cur)),"平均虧損",(o.lose?"lose":"")))+
+      grp("風險與波動","最壞的時候長什麼樣",
+        tile(esc(money(o.worst,cur)),"最大單筆虧損",(o.worst<0?"lose":""))+
+        tile(esc(money(o.best,cur)),"最大單筆獲利",(o.best>0?"win":""))+
+        tile(o.streakW+" / "+o.streakL,"最長連勝／連虧")+
+        tile(o.avgR!=null?(Math.round(o.avgR*100)/100)+"R":"—","平均 R"))+
+      (o.tgN?grp("計畫執行","進場前的計畫有沒有做到",
         tile(Math.round(o.hit*100)+"%","達標率")+
         tile(o.cap!=null?Math.round(o.cap*100)+"%":"—","吃到目標幾成")+
-        tile(o.planRR!=null?Math.round(o.planRR*100)/100:"—","計畫盈虧比")
-      ):"")+
-      '</div>';
+        tile(o.planRR!=null?Math.round(o.planRR*100)/100:"—","計畫盈虧比")):"");
     var sv=eqSvg(list,cur);
     if(sv)h+='<div class="eqw"><div class="ttl">權益曲線（累積損益，'+cur+'）</div>'+sv+'</div>';
   });
