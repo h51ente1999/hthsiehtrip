@@ -231,7 +231,8 @@ body.mlock{overflow:hidden}
 .tsum div{background:var(--soft);border-radius:12px;padding:10px 12px;text-align:center}
 .tsum b{display:block;font-size:1.2rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
 .tsum small{color:var(--muted);font-size:.76rem}
-.win{color:var(--ok)}.lose{color:var(--warn)}
+:root{--up:var(--warn);--down:var(--ok)}
+.win{color:var(--up)}.lose{color:var(--down)}
 .dayh{display:flex;align-items:baseline;gap:8px;margin:16px 0 2px}
 .dayh:first-child{margin-top:2px}
 .dayh b{font-size:.95rem}
@@ -239,8 +240,8 @@ body.mlock{overflow:hidden}
 .trow{display:flex;align-items:center;gap:11px;padding:11px 0;cursor:pointer;border-top:1px solid color-mix(in srgb,var(--line) 38%,transparent)}
 .dayh+.trow{border-top:0}
 .trow .dir{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:.78rem;font-weight:800;letter-spacing:.5px}
-.trow .dir.l{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
-.trow .dir.s{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.trow .dir.l{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}
+.trow .dir.s{background:color-mix(in srgb,var(--down) 15%,transparent);color:var(--down)}
 .trow .m{flex:1;min-width:0}
 .trow .m b{font-weight:700}
 .trow .m small{display:block;color:var(--muted);font-size:.77rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -403,7 +404,9 @@ function allSyms(){return PRE.concat(D.syms)}
 function symOf(c){var a=allSyms().filter(function(x){return x.c===c})[0];return a||{c:c||"?",n:c||"未指定",pv:1,cur:"TWD"}}
 
 /* ========== 資料 ========== */
-var D={trades:[],syms:[]},N={notes:[]};
+var D={trades:[],syms:[],clr:"tw"},N={notes:[]};
+function applyClr(){var tw=D.clr!=="us",st=document.documentElement.style;
+  st.setProperty("--up",tw?"var(--warn)":"var(--ok)");st.setProperty("--down",tw?"var(--ok)":"var(--warn)")}
 function cleanT(t){
   if(!t||typeof t!=="object")return null;
   /* 舊格式（inAt / outAt 到分鐘）自動轉成「日期＋選填時間」 */
@@ -412,11 +415,11 @@ function cleanT(t){
       outDate:t.outAt?String(t.outAt).slice(0,10):"",outTime:t.outAt?String(t.outAt).slice(11,16):"",closed:!!t.outAt});
   }
   if(!isYMD(t.date))return null;
-  var od=isYMD(t.outDate)&&t.outDate!==t.date?t.outDate:"";
+  var cl=!!t.closed,od=cl&&isYMD(t.outDate)&&t.outDate!==t.date?t.outDate:"";
   return {id:typeof t.id==="string"&&t.id?t.id:uid(),
     sym:String(t.sym||"").slice(0,12),dir:t.dir==="short"?"short":"long",qty:Math.max(1,Math.round(num(t.qty))||1),
-    date:t.date,inTime:isHM(t.inTime)?t.inTime:"",outDate:od,outTime:isHM(t.outTime)?t.outTime:"",
-    closed:!!t.closed,inPx:num(t.inPx),outPx:num(t.outPx),
+    date:t.date,inTime:isHM(t.inTime)?t.inTime:"",outDate:od,outTime:cl&&isHM(t.outTime)?t.outTime:"",
+    closed:cl,inPx:num(t.inPx),outPx:num(t.outPx),
     fee:num(t.fee),stop:num(t.stop),target:num(t.target),
     why:String(t.why||"").slice(0,2000),feel:String(t.feel||"").slice(0,2000),review:String(t.review||"").slice(0,2000),
     tags:Array.isArray(t.tags)?t.tags.filter(function(x){return typeof x==="string"}).slice(0,8):[],
@@ -438,7 +441,9 @@ function cleanN(n){
 function load(){
   try{var x=JSON.parse(localStorage.getItem(TK)||"null");
     if(x){D.trades=(Array.isArray(x.trades)?x.trades:[]).map(cleanT).filter(Boolean);
-      D.syms=(Array.isArray(x.syms)?x.syms:[]).map(cleanS).filter(Boolean)}}catch(e){}
+      D.syms=(Array.isArray(x.syms)?x.syms:[]).map(cleanS).filter(Boolean);
+      D.clr=x.clr==="us"?"us":"tw"}}catch(e){}
+  applyClr();
   try{var y=JSON.parse(localStorage.getItem(NK)||"null");
     if(y)N.notes=(Array.isArray(y.notes)?y.notes:[]).map(cleanN).filter(Boolean)}catch(e){}
 }
@@ -447,6 +452,7 @@ function nsave(){try{localStorage.setItem(NK,JSON.stringify(N))}catch(e){toast("
 window.tradeGet=function(){return D};
 window.tradeApply=function(o){o=o||{};D.trades=(Array.isArray(o.trades)?o.trades:[]).map(cleanT).filter(Boolean);
   D.syms=(Array.isArray(o.syms)?o.syms:[]).map(cleanS).filter(Boolean);
+  if(o.clr)D.clr=o.clr==="us"?"us":"tw";applyClr();
   try{localStorage.setItem(TK,JSON.stringify(D))}catch(e){}draw()};
 window.tnoteGet=function(){return N};
 window.tnoteApply=function(o){N.notes=(o&&Array.isArray(o.notes)?o.notes:[]).map(cleanN).filter(Boolean);
@@ -589,12 +595,12 @@ function editTrade(id){
     '<div class="fld">方向<div class="opts" id="eDir"><button type="button" class="opt" data-d="long">做多</button><button type="button" class="opt" data-d="short">做空</button></div></div>'+
     '<div class="quad"><label class="fld">進場日期<input type="date" id="eDate" value="'+esc(t.date)+'"></label>'+
       '<label class="fld">進場價<input type="number" id="eInP" inputmode="decimal" step="any" value="'+(t.inPx||"")+'"></label>'+
-      '<label class="fld">出場日期<input type="date" id="eOutD" value="'+esc(t.closed?(t.outDate||t.date):"")+'"></label>'+
+      '<label class="fld">出場日期<input type="date" id="eOutD" value="'+esc(t.closed?(t.outDate||t.date):todayYMD())+'"></label>'+
       '<label class="fld">出場價<input type="number" id="eOutP" inputmode="decimal" step="any" value="'+(t.closed&&t.outPx?t.outPx:"")+'"></label></div>'+
     '<div class="quad"><label class="fld">口數<input type="number" id="eQty" inputmode="numeric" min="1" step="1" value="'+(t.qty||1)+'"></label>'+
       '<label class="fld">手續費＋稅<input type="number" id="eFee" inputmode="decimal" step="any" value="'+(t.fee||"")+'"></label>'+
-      '<label class="fld">停損價（算 R 用）<input type="number" id="eStop" inputmode="decimal" step="any" value="'+(t.stop||"")+'"></label>'+
-      '<label class="fld">目標價<input type="number" id="eTgt" inputmode="decimal" step="any" value="'+(t.target||"")+'"></label></div>'+
+      '<label class="fld">停損價（算 R 用）<input type="number" id="eStop" inputmode="decimal" step="any" placeholder="進場前打算停在哪" value="'+(t.stop||"")+'"></label>'+
+      '<label class="fld">目標價<input type="number" id="eTgt" inputmode="decimal" step="any" placeholder="原本想賺到哪" value="'+(t.target||"")+'"></label></div>'+
     '<div class="note" id="ePv"></div>'+
     '<button class="lh mh2 more" id="eMoreTg" type="button" aria-expanded="'+(t.inTime||t.outTime?"true":"false")+'"><h2>時間（選填）</h2><span class="small muted">想做時段分析再填</span><i class="cvi'+(t.inTime||t.outTime?" up":"")+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i></button>'+
     '<div id="eMore"'+(t.inTime||t.outTime?"":" hidden")+'><div class="two"><label class="fld">進場時間<input type="time" id="eInT" value="'+esc(t.inTime)+'"></label>'+
@@ -649,7 +655,12 @@ function editTrade(id){
   /* 填了出場價就自動帶同一天的出場日期 */
   $("eOutP").addEventListener("input",function(){
     if(this.value!==""&&!$("eOutD").value)$("eOutD").value=$("eDate").value;
-    if(this.value===""&&$("eOutD").value===$("eDate").value)$("eOutD").value="";
+  });
+  /* 改進場日期時，同日的出場日期跟著走；跨日的就不動 */
+  var lastD=$("eDate").value;
+  $("eDate").addEventListener("change",function(){
+    if($("eOutD").value===lastD)$("eOutD").value=this.value;
+    lastD=this.value;
   });
   $("eSym").onchange=function(){$("eNewSym").hidden=this.value!=="__new";calc()};
   $("eNewSym").hidden=$("eSym").value!=="__new";
@@ -705,10 +716,12 @@ function editTrade(id){
     if(!isYMD(date)){$("eMsg").textContent="請填日期。";return}
     if(!num($("eInP").value)){$("eMsg").textContent="請填進場價。";return}
     if(closed&&!num($("eOutP").value)){$("eMsg").textContent="出場價看起來不對。";return}
-    if(outD&&!isYMD(outD)){$("eMsg").textContent="出場日期格式不對。";return}
-    if(outD&&outD<date){$("eMsg").textContent="出場日期不能早於進場日期。";return}
-    if(outD&&!closed){$("eMsg").textContent="填了出場日期，就要填出場價。";return}
-    if(closed&&!outD)outD=date;
+    if(!closed)outD="";
+    else{
+      if(outD&&!isYMD(outD)){$("eMsg").textContent="出場日期格式不對。";return}
+      if(outD&&outD<date){$("eMsg").textContent="出場日期不能早於進場日期。";return}
+      if(!outD)outD=date;
+    }
     var o=cleanT({id:t.id||uid(),sym:s.c,dir:dir,qty:$("eQty").value,date:date,inPx:$("eInP").value,
       inTime:$("eInT").value,outTime:$("eOutT").value,outDate:outD,closed:closed,
       outPx:$("eOutP").value,fee:$("eFee").value,stop:$("eStop").value,target:$("eTgt").value,
@@ -975,12 +988,23 @@ window.slideClose=function(el,done){
 /* ========== 設定與備份 ========== */
 function settings(){
   var c=$("setCard");c.hidden=false;$("tEdit").hidden=true;$("nEdit").hidden=true;
-  c.innerHTML='<h2>備份與還原</h2>'+
+  c.innerHTML='<h2>漲跌顏色</h2>'+
+    '<div class="seg" role="group" id="sCol" style="margin-top:4px">'+
+      '<button type="button" data-c="tw" aria-pressed="'+(D.clr!=="us")+'">紅賺綠賠（台股）</button>'+
+      '<button type="button" data-c="us" aria-pressed="'+(D.clr==="us")+'">綠賺紅賠（歐美）</button></div>'+
+    '<p class="small muted" style="margin:8px 0 0">多單／空單的標記也會跟著換。</p>'+
+    '<h2 style="margin-top:20px">備份與還原</h2>'+
     '<p class="small muted" style="margin:0">一個檔案包含交易紀錄和課堂筆記。<b>截圖存在這台裝置</b>，不會跟著雲端同步，要帶走就勾下面那一項（檔案會大很多）。</p>'+
     '<label class="sw"><input type="checkbox" id="sImg"><span>備份時一起帶走截圖</span></label>'+
     '<div class="acts"><button class="btn pri" id="sExp" type="button">匯出備份</button><label class="btn" style="cursor:pointer">匯入備份<input type="file" id="sImp" accept="application/json,.json" hidden></label><button class="btn danger" id="sClr" type="button">清空全部</button></div>'+
     '<div class="small" id="sMsg" style="margin-top:8px;color:var(--warn)"></div>'+
     '<p class="small muted" style="margin:14px 0 0;text-align:right">版本 '+VER+'</p>';
+  $("sCol").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    D.clr=b.dataset.c==="us"?"us":"tw";applyClr();save();
+    [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x.dataset.c===D.clr)});
+    draw();
+  };
   $("sExp").onclick=async function(){
     var o={app:"hthsieh-trade",v:1,ts:new Date().toISOString(),trade:D,tnote:N};
     if($("sImg").checked){
