@@ -320,6 +320,9 @@ body.mlock{overflow:hidden}
 .of .chip.tyc.off{opacity:.45}
 .of .ag.gc,.of .ag.cdm{box-shadow:inset 3px 0 0 var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
 .of .ag.cdm .tm{color:color-mix(in srgb,var(--c) 72%,var(--ink));font-weight:700}
+.of .ag .cdb{flex:none;align-self:center;border:0;border-radius:999px;padding:6px 11px;font-size:.78rem;background:color-mix(in srgb,var(--c) 16%,var(--surface));color:color-mix(in srgb,var(--c) 78%,var(--ink));font-family:inherit;transition:transform .2s var(--pop)}
+.of .ag .cdb:active{transform:scale(.94)}
+.of .ag .cdb[disabled]{opacity:.55}
 .of .day .ev.cdm{background:color-mix(in srgb,var(--c) 20%,#fff);color:color-mix(in srgb,var(--c) 80%,#1d2333);font-weight:600}
 .of .gcrow{display:flex;align-items:center;gap:8px;margin-top:10px}
 .of .gcf{flex:1;min-width:0;display:grid;gap:5px}
@@ -407,6 +410,32 @@ body{padding-bottom:0}
 .cd .star .dt{font-size:.98rem;margin-top:4px}
 .cd .star .wk{font-size:.95rem;margin-top:12px}
 .cd .big .num{font-size:4rem}
+.mh2{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:0;margin-bottom:10px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mh2 h2{flex:none}
+.mh2 .small{flex:1}
+.mh2 .cvi{flex:none;display:grid;place-items:center;color:var(--muted);transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+.mh2 .cvi.up{transform:rotate(180deg)}
+.mh2:active .cvi{opacity:.6}
+#cBills{flex:none}
+/* 彈出視窗右上角有關閉鈕，標頭要讓位 */
+.card.modal>.lh,.card.modal>.mh2{padding-right:46px}
+/* ===== 詞彙＋便利貼：手機上下、桌機左右可拖 ===== */
+#vWord{display:flex;flex-direction:column}
+#wpNote{order:-1}
+#wSpl{display:none}
+.of .npane .nbar{justify-content:flex-start;margin:0 0 10px}
+@media (min-width:1080px){
+  #vWord{display:grid;grid-template-columns:var(--wsplit,56%) 16px minmax(0,1fr);align-items:start;gap:0}
+  #wpWord,#wpNote{min-width:0}
+  #wpNote{order:0}
+  #wSpl{display:block;align-self:stretch;position:relative;cursor:col-resize;touch-action:none;min-height:180px}
+  #wSpl i{position:absolute;left:50%;top:6px;bottom:6px;width:4px;transform:translateX(-50%);border-radius:99px;background:color-mix(in srgb,var(--ink) 16%,transparent);opacity:0;transition:opacity .2s ease,background-color .2s}
+  #wSpl:hover i,#wSpl:focus-visible i,#wSpl.on i{opacity:1}
+  #wSpl:focus-visible i,#wSpl.on i{background:var(--accent)}
+  #noteTg{display:none}
+  .of .npane .board{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+}
+body.nosel{user-select:none;-webkit-user-select:none}
 @media (min-width:1500px){
   .cd .ring{width:min(84%,340px)}
   .cd .ring .mid .num{font-size:4.3rem}
@@ -439,7 +468,7 @@ if(th["--blue"]&&!th["--on-blue"]){var n=parseInt(th["--blue"].slice(1),16),l=(0
         <button class="btn icon" id="cPrev" type="button" title="上個月" aria-label="上個月"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <h2 id="cTitle"></h2>
         <button class="btn icon" id="cNext" type="button" title="下個月" aria-label="下個月"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        <span class="sp"></span><button class="btn" id="cToday" type="button">今天</button>
+        <span class="sp"></span><button class="btn" id="cBills" type="button" title="所有固定支出">費用</button><button class="btn" id="cToday" type="button">今天</button>
       </div>
       <div class="legend" id="cLegend"></div>
       <div class="cal" id="cal"></div>
@@ -464,11 +493,12 @@ if(th["--blue"]&&!th["--on-blue"]){var n=parseInt(th["--blue"].slice(1),16),l=(0
     <div class="card" id="cdList"></div>
   </div>
   <div class="card" id="monCard"></div>
-  <div class="card" id="allCard"></div>
+  <div class="card" id="allCard" hidden></div>
   </div>
   </div>
 
   <div class="of" id="vWord" hidden>
+  <div class="wpane" id="wpWord">
     <div id="pBody" class="panel">
 <div class="qrow">    <input id="q" type="search" placeholder="搜尋（按 / 快速跳到這裡，Enter 複製第一筆）" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" writingsuggestions="false" data-gramm="false" data-enable-grammarly="false" aria-label="搜尋"><button class="btn icon" id="btnHelp" type="button" title="指令說明 (?)" aria-label="指令說明"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.3 2.4c-.6.2-.9.8-.9 1.4v.4"/><path d="M12 17h.01"/></svg></button></div>
     <div class="tags" id="tagBar"></div>
@@ -478,11 +508,18 @@ if(th["--blue"]&&!th["--on-blue"]){var n=parseInt(th["--blue"].slice(1),16),l=(0
     <div class="list" id="list"></div>
     </div>
   </div>
-
-  <div class="of" id="vNote" hidden>
-    <div class="nbar"><button class="btn pri" id="btnNoteAdd" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增便利貼</button></div>
-    <div class="board" id="board"></div>
+  <div class="spl" id="wSpl" role="separator" tabindex="0" aria-label="調整左右欄寬度"><i></i></div>
+  <div class="wpane" id="wpNote">
+    <section class="panel npane">
+      <button class="lh mh2" id="noteTg" type="button" aria-expanded="true"><h2>便利貼</h2><span class="small muted" id="noteN"></span><i class="cvi up"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></i></button>
+      <div id="noteBody">
+        <div class="nbar"><button class="btn pri" id="btnNoteAdd" type="button" title="新增便利貼" aria-label="新增便利貼"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新增</button></div>
+        <div class="board" id="board"></div>
+      </div>
+    </section>
   </div>
+  </div>
+
 
   <div id="vRepay" hidden>
     <div class="card" id="r_sumCard"></div>
@@ -492,13 +529,40 @@ if(th["--blue"]&&!th["--on-blue"]){var n=parseInt(th["--blue"].slice(1),16),l=(0
   </div>
 </div>
 <footer>Copyright © 2026 hthsieh. All rights reserved.</footer>
-<nav class="vnav n4" id="vnav" aria-label="切換頁面"><i class="vp"></i><button type="button" id="tabW">詞彙</button><button type="button" id="tabB" class="on">行事曆<i class="bdg" id="tBadge" hidden></i></button><button type="button" id="tabR">貸款</button><button type="button" id="tabN">便利貼</button></nav>
+<nav class="vnav n4" id="vnav" aria-label="切換頁面"><i class="vp"></i><button type="button" id="tabW">剪貼簿</button><button type="button" id="tabB" class="on">行事曆<i class="bdg" id="tBadge" hidden></i></button><button type="button" id="tabR">貸款</button></nav>
 <div class="toast" id="toast" role="status"></div>
 <div id="modalHost" class="of"></div>
 
 <script>
 "use strict";
 var KEY="bills-v1";
+/* ---------- 清單展開／收合的動畫（全頁共用） ---------- */
+window.slideOpen=function(el){
+  if(!el)return;
+  if(el._st){clearTimeout(el._st);el._st=null}
+  el.hidden=false;
+  var h=el.scrollHeight;
+  if(!h){el.style.cssText="";return}
+  el.style.overflow="hidden";el.style.transition="none";el.style.maxHeight="0px";el.style.opacity="0";
+  void el.offsetHeight;
+  el.style.transition="max-height .34s cubic-bezier(.22,1,.36,1),opacity .26s ease";
+  el.style.maxHeight=h+"px";el.style.opacity="1";
+  el._st=setTimeout(function(){el.style.transition="";el.style.maxHeight="";el.style.opacity="";el.style.overflow="";el._st=null},380);
+};
+window.slideClose=function(el,done){
+  if(!el){if(done)done();return}
+  if(el._st){clearTimeout(el._st);el._st=null}
+  var h=el.scrollHeight;
+  if(el.hidden||!h){el.hidden=true;if(done)done();return}
+  el.style.overflow="hidden";el.style.transition="none";el.style.maxHeight=h+"px";el.style.opacity="1";
+  void el.offsetHeight;
+  el.style.transition="max-height .3s cubic-bezier(.4,0,.2,1),opacity .22s ease";
+  el.style.maxHeight="0px";el.style.opacity="0";
+  el._st=setTimeout(function(){
+    el.hidden=true;el.style.transition="";el.style.maxHeight="";el.style.opacity="";el.style.overflow="";el._st=null;
+    if(done)done();
+  },310);
+};
 function $(id){return document.getElementById(id)}
 /* 危險動作一律「按兩次」：第一次把按鈕換成確認字樣，4 秒沒再按就自己復原 */
 function arm2off(b){if(!b||!b._a2)return;b._a2=0;clearTimeout(b._a2t);b.classList.remove("armed");if(b._a2h!=null)b.innerHTML=b._a2h}
@@ -617,11 +681,24 @@ function itemHtml(x){
   var a=x.o.act,c=colorOf(x.b);
   return '<div class="it"><div class="bd" style="--c:'+c+'"><b>'+a.getDate()+'</b><span>週'+WD[a.getDay()]+'</span></div><div class="main"><div class="t">'+esc(x.b.name)+'</div><div class="s'+(x.o.shifted?" sh":"")+'">'+(x.o.shifted?'原 '+(x.o.base.getMonth()+1)+'/'+x.o.base.getDate()+' '+esc(offName(x.o.base))+'，順延':esc(x.b.kind)+'・每月 '+x.b.day+' 號')+(x.b.note?'・'+esc(x.b.note):'')+'</div></div></div>';
 }
+var MONOPEN=true;
+try{MONOPEN=localStorage.getItem("bills-v1-mon")!=="0"}catch(e){}
 function drawMon(){
   var list=monthOcc(VY,VM);
   if(!list.length){$("monCard").hidden=true;return}
   $("monCard").hidden=false;
-  $("monCard").innerHTML='<div class="lh"><h2>'+(VM+1)+' 月清單</h2><span class="small muted">依日期排序</span></div>'+list.map(itemHtml).join("");
+  var cv='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  $("monCard").innerHTML='<button class="lh mh2" id="monTg" type="button" aria-expanded="'+MONOPEN+'">'
+    +'<h2>'+(VM+1)+' 月清單</h2><span class="small muted">'+list.length+' 筆</span>'
+    +'<i class="cvi'+(MONOPEN?" up":"")+'">'+cv+'</i></button>'
+    +'<div id="monBody"'+(MONOPEN?"":" hidden")+'>'+list.map(itemHtml).join("")+'</div>';
+  $("monTg").onclick=function(){
+    MONOPEN=!MONOPEN;
+    try{localStorage.setItem("bills-v1-mon",MONOPEN?"1":"0")}catch(e){}
+    if(MONOPEN)window.slideOpen($("monBody"));else window.slideClose($("monBody"));
+    this.setAttribute("aria-expanded",MONOPEN);
+    var i=this.querySelector(".cvi");if(i)i.classList.toggle("up",MONOPEN);
+  };
 }
 function drawAll(){
   var h='<div class="lh"><h2>所有費用</h2><span style="display:flex;align-items:center;gap:10px"><span class="small muted">'+D.bills.length+' 筆</span><button class="ib2" id="btnAddBill" type="button" title="新增費用" aria-label="新增費用"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div>';
@@ -639,7 +716,9 @@ var KINDS=["信用卡","信貸","房租","保費","訂閱","水電瓦斯","稅�
 function editBill(id){
   var b=D.bills.filter(function(x){return x.id===id})[0],nw=!b;
   b=b||{id:"",name:"",kind:"信用卡",day:5,shift:true,lead:1,from:"",to:"",note:""};
-  var c=$("editCard");c.hidden=false;$("setCard").hidden=true;
+  var c=$("editCard"),back=!$("allCard").hidden;
+  $("allCard").hidden=true;c.hidden=false;$("setCard").hidden=true;
+  function done(){c.hidden=true;if(back)$("allCard").hidden=false}
   c.innerHTML='<h2>'+(nw?"新增費用":"編輯費用")+'</h2><label class="f"><span>名稱</span><input type="text" id="eN" maxlength="30" placeholder="例：玉山信用卡、信貸" value="'+esc(b.name)+'"></label>'+
    '<div class="g2"><label class="f"><span>種類</span><select id="eK">'+KINDS.map(function(k){return '<option'+(k===b.kind?" selected":"")+'>'+k+'</option>'}).join("")+'</select></label><label class="f"><span>每月幾號</span><input type="number" id="eD" inputmode="numeric" min="1" max="31" value="'+b.day+'"></label></div>'+
    '<label class="sw"><input type="checkbox" id="eS"'+(b.shift?" checked":"")+'><span>遇到假日往後順延到上班日</span></label>'+
@@ -648,17 +727,17 @@ function editBill(id){
    '<label class="f"><span>備註（選填）</span><input type="text" id="eNo" maxlength="60" value="'+esc(b.note)+'"></label>'+
    '<div class="acts"><button class="btn pri" id="eSave" type="button">儲存</button><button class="btn" id="eNo2" type="button">取消</button>'+(nw?"":'<button class="btn danger" id="eDel" type="button">刪除</button>')+'</div><div class="small" id="eMsg" style="color:var(--warn);margin-top:8px"></div>';
   $("eN").focus();
-  $("eNo2").onclick=function(){c.hidden=true};
+  $("eNo2").onclick=done;
   $("eSave").onclick=function(){
     var n=$("eN").value.trim(),d=Math.round(+$("eD").value);
     if(!n){$("eMsg").textContent="請填名稱。";return}
     if(!(d>=1&&d<=31)){$("eMsg").textContent="每月幾號要是 1～31。";return}
     var f=$("eF").value,t=$("eT").value;if(f&&t&&f>t){$("eMsg").textContent="結束月份不能早於開始月份。";return}
     var o={id:b.id||"b"+Date.now().toString(36),name:n,kind:$("eK").value,day:d,shift:$("eS").checked,lead:+$("eL").value,from:f,to:t,note:$("eNo").value.trim()};
-    if(nw)D.bills.push(o);else D.bills[D.bills.indexOf(b)]=o;save();c.hidden=true;draw();toast(nw?"已新增":"已儲存");
+    if(nw)D.bills.push(o);else D.bills[D.bills.indexOf(b)]=o;save();done();draw();toast(nw?"已新增":"已儲存");
   };
   if(!nw)$("eDel").onclick=function(){arm2(this,"再按一次刪除",function(){
-    D.bills=D.bills.filter(function(x){return x!==b});save();c.hidden=true;draw();toast("已刪除")})};
+    D.bills=D.bills.filter(function(x){return x!==b});save();done();draw();toast("已刪除")})};
 }
 
 /* ---------- 備份 ---------- */
@@ -681,9 +760,9 @@ var billsSettings=function(){
 D=load();draw();
 
 var VIEW="cal";
-var VIEWS={cal:"vCal",word:"vWord",note:"vNote",repay:"vRepay"};
-var VTAB={cal:"tabB",word:"tabW",note:"tabN",repay:"tabR"};
-var VNAME={cal:"Daily",word:"詞彙",note:"便利貼",repay:"貸款"};
+var VIEWS={cal:"vCal",word:"vWord",repay:"vRepay"};
+var VTAB={cal:"tabB",word:"tabW",repay:"tabR"};
+var VNAME={cal:"Daily",word:"剪貼簿",repay:"貸款"};
 function navInd(){
   var n=$("vnav"),on=n.querySelector("button.on"),p=n.querySelector(".vp");
   if(!on||!p)return;
@@ -693,7 +772,7 @@ window.addEventListener("resize",navInd);
 function setView(v){
   if(!VIEWS[v])v="cal";
   VIEW=v;
-  ["editCard","setCard","r_setCard"].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
+  ["editCard","setCard","r_setCard","cdEdit","allCard"].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
   Object.keys(VIEWS).forEach(function(k){var e=$(VIEWS[k]);if(e)e.hidden=k!==v});
   Object.keys(VTAB).forEach(function(k){var b=$(VTAB[k]);if(b)b.classList.toggle("on",k===v)});
   $("hT").textContent=VNAME[v];
@@ -701,7 +780,7 @@ function setView(v){
   navInd();
   if(v==="repay"){if(window.repayDraw)window.repayDraw()}
   else if(v==="cal"){draw();if(window.officeTab)window.officeTab("a")}
-  else if(window.officeTab)window.officeTab(v==="word"?"p":"n");
+  else if(window.officeTab)window.officeTab("p");
   try{history.replaceState(null,"",v==="cal"?location.pathname+location.search:"#"+v)}catch(e){}
   window.scrollTo(0,0);
 }
@@ -711,9 +790,14 @@ $("btnSet").onclick=function(){
   if(VIEW==="repay")window.repaySettings();else billsSettings();
   if(window.syncBoxInject)syncBoxInject();
 };
+if($("cBills"))$("cBills").onclick=function(){
+  var c=$("allCard");
+  if(!c.hidden){c.hidden=true;return}
+  ["editCard","setCard","r_setCard","cdEdit"].forEach(function(i){var e=document.getElementById(i);if(e)e.hidden=true});
+  c.hidden=false;
+};
 $("tabB").onclick=function(){setView("cal")};
 $("tabW").onclick=function(){setView("word")};
-$("tabN").onclick=function(){setView("note")};
 $("tabR").onclick=function(){setView("repay")};
 </script>
 <script>
@@ -1083,13 +1167,13 @@ function enterMain(){var t=new Date();S.cy=t.getFullYear();S.cm=t.getMonth();S.c
 function setTab(t){
   var toTodo=t==="t";if(t==="t"||t==="c")t="a";
   S.tab=t;updateBadge();
-  if(t==="p")render();
-  else if(t==="n")renderNotes();
+  if(t==="n")t="p";
+  if(t==="p"){render();renderNotes()}
   else{renderCal();renderTodos();if(toTodo)setTimeout(function(){$("tText").focus()},30)}
 }
 function goTab(t){
   if(t==="t"||t==="c")t="a";
-  if(window.setView)window.setView(t==="p"?"word":(t==="n"?"note":"cal"));
+  if(window.setView)window.setView((t==="p"||t==="n")?"word":"cal");
   else setTab(t);
 }
 
@@ -1571,7 +1655,7 @@ function gIndex(){
 function gDay(v){
   if(!gOn())return [];
   return (GMAP[v]||[]).filter(function(e){return !gHid(e.k)&&gCal(e.k)}).map(function(e){
-    var c=gCal(e.k);return {d:e.d,t:e.t,x:e.x,lo:e.lo,p:e.p,k:e.k,co:c.color,cn:c.name};
+    var c=gCal(e.k);return {d:e.d,t:e.t,x:e.x,lo:e.lo,p:e.p,k:e.k,s0:e.s0||e.d,co:c.color,cn:c.name};
   });
 }
 function ymd2(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -1594,7 +1678,7 @@ function gParse(items,cid){
     for(var i=0;i<=n;i++){
       var d=new Date(sd);d.setDate(d.getDate()+i);
       out.push({d:ymd2(d),t:i===0?tm:"",x:String(it.summary||"（無標題）").slice(0,80),
-        lo:String(it.location||"").slice(0,60),p:n>0?(i+1)+"/"+(n+1)+" 天":"",k:cid});
+        lo:String(it.location||"").slice(0,60),p:n>0?(i+1)+"/"+(n+1)+" 天":"",k:cid,s0:ymd2(sd)});
     }
   });
   return out;
@@ -1814,7 +1898,16 @@ function renderAgenda(){
       bx.appendChild(el("div","",e.x));
       var sub=[];if(e.lo)sub.push(e.lo);if(e.p)sub.push(e.p);
       if(sub.length)bx.appendChild(el("div","sm",sub.join("・")));
-      r.appendChild(bx);L.appendChild(r);
+      r.appendChild(bx);
+      if(window.cdAddFrom){
+        var cb=el("button","cdb","設為倒數");cb.type="button";cb.title="把這個行程加進倒數日";
+        cb.onclick=function(ev){
+          ev.stopPropagation();
+          if(window.cdAddFrom(e.x,e.s0||v)){cb.textContent="已加入";cb.disabled=true}
+        };
+        r.appendChild(cb);
+      }
+      L.appendChild(r);
     });
   }
   if(dd.cd.length){
@@ -1951,6 +2044,7 @@ function dropNote(n,d){
   if(d&&MOTION){d.classList.add("out");setTimeout(function(){if(S.tab==="n")renderNotes()},200)}else renderNotes();
 }
 function renderNotes(focusId){
+  var nn=$("noteN");if(nn)nn.textContent=S.plan.notes.length?(S.plan.notes.length+" 張"):"";
   var B=$("board");B.textContent="";
   if(!S.plan.notes.length){
     var em=el("div","panel nempty");em.appendChild(el("p","","還沒有便利貼。"));
@@ -2061,7 +2155,16 @@ $("tText").addEventListener("input",function(){this.style.height="auto";this.sty
 $("tText").addEventListener("keydown",function(e){if(ime(e))return;if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();addTodo()}});
 $("tAdd").onmousedown=function(e){e.preventDefault()};
 $("tAdd").onclick=addTodo;
-$("tDoneBtn").onclick=function(){S.showDone=!S.showDone;renderTodos()};
+$("tDoneBtn").onclick=function(){
+  var el=$("tDoneList");
+  if(S.showDone){
+    if(window.slideClose)window.slideClose(el,function(){S.showDone=false;renderTodos()});
+    else{S.showDone=false;renderTodos()}
+  }else{
+    S.showDone=true;renderTodos();
+    if(window.slideOpen)window.slideOpen(el);
+  }
+};
 var clearArmed=false;
 $("tClear").onclick=function(){
   if(!clearArmed){clearArmed=true;this.textContent="再按一次確認清除";var b=this;setTimeout(function(){clearArmed=false;b.textContent="清除已完成"},3000);return}
@@ -2212,20 +2315,20 @@ window.officeApply=function(o){
   setTab(S.tab);
 };
 window.officeHelp=openHelp;
-$("btnNoteAdd").onclick=function(){addHere()};
+$("btnNoteAdd").onclick=function(){newNote()};
 })();
 </script>
 <script>
 (function(){
   var h=(location.hash||"").replace("#","");
-  window.setView({repay:"repay",word:"word",note:"note",cal:"cal"}[h]||"cal");
+  window.setView({repay:"repay",word:"word",note:"word",cal:"cal"}[h]||"cal");
   setTimeout(window.setView&&function(){var n=document.getElementById("vnav");if(n){var on=n.querySelector("button.on"),p=n.querySelector(".vp");if(on&&p){p.style.width=on.offsetWidth+"px";p.style.transform="translateX("+(on.offsetLeft-4)+"px)"}}},60);
 })();
 </script>
 <script>
 /* 彈出視窗：開關、遮罩、關閉鈕 */
 (function(){
-  var ids=["editCard","setCard","r_setCard","cdEdit"],bk=document.createElement("div");bk.className="mbk";document.body.appendChild(bk);
+  var ids=["editCard","setCard","r_setCard","cdEdit","allCard"],bk=document.createElement("div");bk.className="mbk";document.body.appendChild(bk);
   var X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   function els(){return ids.map(function(i){return document.getElementById(i)}).filter(Boolean)}
   function closeAll(){els().forEach(function(e){e.hidden=true})}
@@ -2378,12 +2481,17 @@ function drawList(){
   h+=S.up.map(function(x,i){return rowHtml(x,i)}).join("");
   if(S.past.length){
     h+='<div class="xp"><button class="ib2" id="cdPast" type="button" aria-expanded="'+SHOWPAST+'" aria-label="'+(SHOWPAST?"收起已過去的":"展開已過去的")+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(SHOWPAST?"M6 15l6-6 6 6":"M6 9l6 6 6-6")+'"/></svg></button><span>已過去 '+S.past.length+' 筆</span></div>';
-    if(SHOWPAST)h+='<div class="vin">'+S.past.map(function(x){return rowHtml(x,-1)}).join("")+'</div>';
+    h+='<div id="cdPastBox"'+(SHOWPAST?"":" hidden")+'>'+S.past.map(function(x){return rowHtml(x,-1)}).join("")+'</div>';
   }
   $("cdList").innerHTML=h;
   $("cdAdd").onclick=function(){editItem("")};
   if($("cdRing"))$("cdRing").onclick=function(){D.ring=D.ring===false;save();draw()};
-  if($("cdPast"))$("cdPast").onclick=function(){SHOWPAST=!SHOWPAST;drawList()};
+  if($("cdPast"))$("cdPast").onclick=function(){
+    var box=document.getElementById("cdPastBox"),b=this;
+    function mark(){b.setAttribute("aria-expanded",SHOWPAST);b.setAttribute("aria-label",SHOWPAST?"收起已過去的":"展開已過去的");b.classList.toggle("up",SHOWPAST)}
+    if(SHOWPAST){SHOWPAST=false;mark();if(window.slideClose)window.slideClose(box,function(){drawList()});else drawList()}
+    else{SHOWPAST=true;mark();if(window.slideOpen)window.slideOpen(box);}
+  };
   [].forEach.call($("cdList").querySelectorAll(".it[data-e]"),function(e){e.onclick=function(){editItem(e.dataset.e)};e.onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();editItem(e.dataset.e)}}});
 }
 
@@ -2443,6 +2551,45 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)draw
 setTimeout(function(){if(window.officeTab&&document.getElementById("cal"))window.officeTab("a")},0);
 })();
 
+</script>
+<script>
+/* 詞彙／便利貼：左右欄寬可拖、手機可收合 */
+(function(){
+  var w=document.getElementById("vWord"),sp=document.getElementById("wSpl");
+  if(w&&sp){
+    var r=.56;
+    try{var v=parseFloat(localStorage.getItem("daily-split"));if(v>=.25&&v<=.8)r=v}catch(e){}
+    var set=function(v,save){
+      r=Math.min(.8,Math.max(.25,v));
+      w.style.setProperty("--wsplit",(r*100).toFixed(2)+"%");
+      if(save!==false)try{localStorage.setItem("daily-split",r.toFixed(3))}catch(e){}
+    };
+    set(r,false);
+    var on=false;
+    sp.addEventListener("pointerdown",function(e){on=true;sp.classList.add("on");try{sp.setPointerCapture(e.pointerId)}catch(_){}document.body.classList.add("nosel");e.preventDefault()});
+    sp.addEventListener("pointermove",function(e){if(!on)return;var b=w.getBoundingClientRect();if(b.width>0)set((e.clientX-b.left)/b.width)});
+    ["pointerup","pointercancel","lostpointercapture"].forEach(function(k){sp.addEventListener(k,function(){if(!on)return;on=false;sp.classList.remove("on");document.body.classList.remove("nosel")})});
+    sp.addEventListener("dblclick",function(){set(.56)});
+    sp.addEventListener("keydown",function(e){
+      if(e.key==="ArrowLeft"){e.preventDefault();set(r-.03)}
+      else if(e.key==="ArrowRight"){e.preventDefault();set(r+.03)}
+    });
+  }
+  var t=document.getElementById("noteTg"),b=document.getElementById("noteBody");
+  if(t&&b){
+    var open=true;try{open=localStorage.getItem("daily-note")!=="0"}catch(e){}
+    var mark=function(){
+      t.setAttribute("aria-expanded",open);
+      var i=t.querySelector(".cvi");if(i)i.classList.toggle("up",open);
+    };
+    b.hidden=!open;mark();
+    t.onclick=function(){
+      open=!open;try{localStorage.setItem("daily-note",open?"1":"0")}catch(e){}
+      mark();
+      if(open)window.slideOpen(b);else window.slideClose(b);
+    };
+  }
+})();
 </script>
 <script>
 /* ---------- 一份備份包含全部：費用・貸款・詞彙・行事曆・待辦・便利貼 ---------- */
