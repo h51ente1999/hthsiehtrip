@@ -468,6 +468,7 @@ function tkey(t){return t.date+"T"+(t.inTime||"00:00")}
 function tpts(t){return isOpen(t)?0:(t.outPx-t.inPx)*(t.dir==="long"?1:-1)}
 function tpnl(t){var s=symOf(t.sym);return isOpen(t)?0:tpts(t)*s.pv*t.qty-t.fee}
 function trisk(t){return t.stop?Math.abs(t.inPx-t.stop):0}
+function tplan(t){if(!t.target)return 0;var d=(t.target-t.inPx)*(t.dir==="long"?1:-1);return d>0?d:0}
 function tR(t){var r=trisk(t);return r?tpts(t)/r:null}
 function thold(t){
   if(isOpen(t)||!t.inTime||!t.outTime)return "";
@@ -499,7 +500,10 @@ var TIPS={
   "最大單筆虧損":"單筆最差的結果。如果遠大於平均虧損，通常是停損沒執行或凹單。",
   "最長連勝／連虧":"連續賺錢和連續賠錢的最高次數。連虧次數決定你要準備多少資金和心理空間。",
   "平均 R":"每筆的「實際賺賠點數 ÷ 進場時的風險」取平均。1R 就是賺到你原本願意賠的金額。只計算有填停損價的交易。",
-  "手續費與稅":"這段期間付掉的交易成本總額，已經包含在總損益裡。拿它跟總損益比，就知道成本吃掉多少。"
+  "手續費與稅":"這段期間付掉的交易成本總額，已經包含在總損益裡。拿它跟總損益比，就知道成本吃掉多少。",
+  "達標率":"有填目標價的交易裡，出場真的達到或超過目標的比例。太低通常是目標設太遠，或是太早獲利了結。",
+  "吃到目標幾成":"實際賺到的點數 ÷ 原本計畫的點數，只算有賺的那幾筆再取平均。長期低於 100% 代表常常提前出場，超過 100% 代表常抱過目標。",
+  "計畫盈虧比":"進場當下「目標距離 ÷ 停損距離」的平均，也就是你計畫中的賺賠比。拿它跟上面實際的盈虧比對照，就知道計畫和執行差多少。"
 };
 function tipa(k){return TIPS[k]?' data-tip="'+esc(TIPS[k])+'" tabindex="0"':''}
 function tile(v,label,cls,key){return '<div'+tipa(key||label)+'><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b><small>'+esc(label)+'</small></div>'}
@@ -692,12 +696,17 @@ function editTrade(id){
   }
   function calc(){
     var s=curSym(),ip=num($("eInP").value),op=$("eOutP").value===""?null:num($("eOutP").value),q=Math.max(1,Math.round(num($("eQty").value))||1);
-    if(op===null){$("ePv").textContent="每點 "+s.pv+" "+s.cur+"・出場價留空＝持有中，填了就自動算損益。";return}
-    var pt=(op-ip)*(dir==="long"?1:-1),p=pt*s.pv*q-num($("eFee").value),st=num($("eStop").value);
+    var st=num($("eStop").value),tg=num($("eTgt").value),ex="";
+    if(tg&&ip){var pl=(tg-ip)*(dir==="long"?1:-1);
+      if(pl<=0)ex="　<span class=\"lose\">目標價方向反了</span>";
+      else{ex="　計畫 "+Math.round(pl*100)/100+" 點";if(st)ex+="（"+Math.round(pl/Math.abs(ip-st)*100)/100+"R）"}}
+    if(st&&ip&&!ex)ex="　風險 "+Math.round(Math.abs(ip-st)*100)/100+" 點";
+    if(op===null){$("ePv").innerHTML="每點 "+s.pv+" "+s.cur+"・出場價留空＝持有中，填了就自動算損益。"+ex;return}
+    var pt=(op-ip)*(dir==="long"?1:-1),p=pt*s.pv*q-num($("eFee").value);
     var r=st?Math.round(pt/Math.abs(ip-st)*10)/10:null;
-    $("ePv").innerHTML="這筆：<b>"+fmtPts(pt)+" 點</b>　損益 <b class=\""+(p>0?"win":p<0?"lose":"")+"\">"+esc(money(p,s.cur))+"</b>"+(r!=null?"　"+r+"R":"");
+    $("ePv").innerHTML="這筆：<b>"+fmtPts(pt)+" 點</b>　損益 <b class=\""+(p>0?"win":p<0?"lose":"")+"\">"+esc(money(p,s.cur))+"</b>"+(r!=null?"　"+r+"R":"")+ex;
   }
-  ["eInP","eOutP","eQty","eFee","eStop"].forEach(function(i){$(i).oninput=calc;$(i).onchange=calc});
+  ["eInP","eOutP","eQty","eFee","eStop","eTgt"].forEach(function(i){$(i).oninput=calc;$(i).onchange=calc});
   /* 填了出場價就自動帶同一天的出場日期 */
   $("eOutP").addEventListener("input",function(){
     if(this.value!==""&&!$("eOutD").value)$("eOutD").value=$("eDate").value;
@@ -781,7 +790,7 @@ function editTrade(id){
 /* ========== 統計 ========== */
 function statsOf(list,cur){
   var a=list.filter(function(t){return !isOpen(t)&&symOf(t.sym).cur===cur});
-  var o={n:a.length,win:0,lose:0,sum:0,gw:0,gl:0,best:0,worst:0,fee:0,streakW:0,streakL:0,rs:[]};
+  var o={n:a.length,win:0,lose:0,sum:0,gw:0,gl:0,best:0,worst:0,fee:0,streakW:0,streakL:0,rs:[],tgN:0,tgHit:0,caps:[],rrs:[]};
   var cw=0,cl=0;
   a.slice().sort(function(x,y){return tkey(x).localeCompare(tkey(y))||x.ts-y.ts}).forEach(function(t){
     var p=tpnl(t);o.sum+=p;o.fee+=t.fee;
@@ -789,12 +798,21 @@ function statsOf(list,cur){
     else if(p<0){o.lose++;o.gl+=-p;cl++;cw=0;if(cl>o.streakL)o.streakL=cl}
     if(p>o.best)o.best=p;if(p<o.worst)o.worst=p;
     var r=tR(t);if(r!=null)o.rs.push(r);
+    var pl=tplan(t);
+    if(pl){o.tgN++;var got=tpts(t);
+      if(got>=pl)o.tgHit++;
+      if(got>0)o.caps.push(got/pl);
+      var rk=trisk(t);if(rk)o.rrs.push(pl/rk)}
   });
   o.avgW=o.win?o.gw/o.win:0;o.avgL=o.lose?o.gl/o.lose:0;
   o.rate=o.n?o.win/o.n:0;
   o.pf=o.gl?o.gw/o.gl:(o.gw?Infinity:0);
   o.exp=o.n?o.sum/o.n:0;
-  o.avgR=o.rs.length?o.rs.reduce(function(x,y){return x+y},0)/o.rs.length:null;
+  function mean(v){return v.length?v.reduce(function(x,y){return x+y},0)/v.length:null}
+  o.avgR=mean(o.rs);
+  o.hit=o.tgN?o.tgHit/o.tgN:null;
+  o.cap=mean(o.caps);
+  o.planRR=mean(o.rrs);
   return o;
 }
 function eqSvg(list,cur){
@@ -846,6 +864,11 @@ function drawStat(){
       tile(o.streakW+" / "+o.streakL,"最長連勝／連虧")+
       tile(o.avgR!=null?(Math.round(o.avgR*100)/100)+"R":"—","平均 R")+
       tile(esc(money(o.fee,cur)),"手續費與稅")+
+      (o.tgN?(
+        tile(Math.round(o.hit*100)+"%","達標率")+
+        tile(o.cap!=null?Math.round(o.cap*100)+"%":"—","吃到目標幾成")+
+        tile(o.planRR!=null?Math.round(o.planRR*100)/100:"—","計畫盈虧比")
+      ):"")+
       '</div>';
     var sv=eqSvg(list,cur);
     if(sv)h+='<div class="eqw"><div class="ttl">權益曲線（累積損益，'+cur+'）</div>'+sv+'</div>';
