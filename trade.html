@@ -269,8 +269,9 @@ body.mlock{overflow:hidden}
 .lbx img{max-width:100%;max-height:92vh;border-radius:8px}
 .lbx button{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.1rem}
 .note{font-size:.82rem;color:var(--muted);line-height:1.6;margin:8px 0 0}
-.fld{display:block;font-size:.82rem;color:var(--muted);margin-top:12px}
-.fld>input,.fld>select,.fld>textarea{margin-top:4px;width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;font-size:1rem;min-height:40px;font-family:inherit;color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);margin-top:12px;line-height:1.45}
+.fld>input,.fld>select,.fld>textarea{margin-top:auto;width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;font-size:1rem;min-height:40px;font-family:inherit;color:var(--ink)}
+.fld>input,.fld>select{height:40px}
 .fld>textarea{min-height:76px;resize:vertical;line-height:1.6}
 .fld>input[type=datetime-local]{font-size:.94rem;padding:9px 8px}
 @media (max-width:480px){.fld>input[type=datetime-local]{font-size:.85rem;padding:9px 4px}}
@@ -308,6 +309,8 @@ button.lh .small{flex:1}
   #vLog .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:0 16px;align-items:start}
   #vLog .cols #sumCard{order:0;position:sticky;top:14px}
   #vLog .cols #sumCard .tsum{grid-template-columns:1fr 1fr}
+}
+@media (min-width:820px){
   #tEdit.modal:not([hidden]),#nEdit.modal:not([hidden]){width:min(760px,calc(100vw - 24px))}
   .quad{grid-template-columns:1.35fr 1fr 1.35fr 1fr}
   #nEdit textarea#nB{min-height:320px}
@@ -587,7 +590,7 @@ function editTrade(id){
     '<div class="quad"><label class="fld">進場日期<input type="date" id="eDate" value="'+esc(t.date)+'"></label>'+
       '<label class="fld">進場價<input type="number" id="eInP" inputmode="decimal" step="any" value="'+(t.inPx||"")+'"></label>'+
       '<label class="fld">出場日期<input type="date" id="eOutD" value="'+esc(t.closed?(t.outDate||t.date):"")+'"></label>'+
-      '<label class="fld">出場價（留空＝持有中）<input type="number" id="eOutP" inputmode="decimal" step="any" value="'+(t.closed&&t.outPx?t.outPx:"")+'"></label></div>'+
+      '<label class="fld">出場價<input type="number" id="eOutP" inputmode="decimal" step="any" value="'+(t.closed&&t.outPx?t.outPx:"")+'"></label></div>'+
     '<div class="quad"><label class="fld">口數<input type="number" id="eQty" inputmode="numeric" min="1" step="1" value="'+(t.qty||1)+'"></label>'+
       '<label class="fld">手續費＋稅<input type="number" id="eFee" inputmode="decimal" step="any" value="'+(t.fee||"")+'"></label>'+
       '<label class="fld">停損價（算 R 用）<input type="number" id="eStop" inputmode="decimal" step="any" value="'+(t.stop||"")+'"></label>'+
@@ -637,7 +640,7 @@ function editTrade(id){
   }
   function calc(){
     var s=curSym(),ip=num($("eInP").value),op=$("eOutP").value===""?null:num($("eOutP").value),q=Math.max(1,Math.round(num($("eQty").value))||1);
-    if(op===null){$("ePv").textContent="每點 "+s.pv+" "+s.cur+"・填了出場價就會自動算損益。";return}
+    if(op===null){$("ePv").textContent="每點 "+s.pv+" "+s.cur+"・出場價留空＝持有中，填了就自動算損益。";return}
     var pt=(op-ip)*(dir==="long"?1:-1),p=pt*s.pv*q-num($("eFee").value),st=num($("eStop").value);
     var r=st?Math.round(pt/Math.abs(ip-st)*10)/10:null;
     $("ePv").innerHTML="這筆：<b>"+fmtPts(pt)+" 點</b>　損益 <b class=\""+(p>0?"win":p<0?"lose":"")+"\">"+esc(money(p,s.cur))+"</b>"+(r!=null?"　"+r+"R":"");
