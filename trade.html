@@ -253,7 +253,7 @@ body.mlock{overflow:hidden}
 .eqw{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 8px 6px}
 .eqw .ttl{font-size:.76rem;color:var(--muted);padding:0 4px 4px}
 .eq{width:100%;height:110px;display:block;overflow:hidden}
-.eq .ln{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+.eq .cln{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
 .eq .ar{fill:color-mix(in srgb,var(--accent) 14%,transparent)}
 .eq .zero{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
 .tsum div[data-tip]{cursor:help}
@@ -273,7 +273,7 @@ body.mlock{overflow:hidden}
 .shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .shots img{width:78px;height:78px;object-fit:cover;border-radius:10px;cursor:zoom-in}
 .shots .del{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--warn);color:#fff;display:grid;place-items:center;padding:0;font-size:.8rem}
-.shots .w{position:relative}
+.shots .shw{position:relative}
 .drop{border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--muted);font-size:.85rem;margin-top:8px}
 .drop.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .lbx{position:fixed;inset:0;z-index:60;background:rgba(8,12,20,.92);display:grid;place-items:center;padding:16px}
@@ -281,18 +281,19 @@ body.mlock{overflow:hidden}
 .lbx button{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.1rem}
 .note{font-size:.82rem;color:var(--muted);line-height:1.6;margin:8px 0 0}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);margin-top:12px;line-height:1.45}
-.fld>input,.fld>select,.fld>textarea{margin-top:auto;width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;font-size:1rem;min-height:40px;font-family:inherit;color:var(--ink)}
+.fld>input,.fld>select,.fld>textarea{margin-top:auto;width:100%;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 11px;font-size:1rem;min-height:40px;font-family:inherit;color:var(--ink)}
 .fld>input,.fld>select{height:40px}
 .fld>textarea{min-height:76px;resize:vertical;line-height:1.6}
-.fld>input[type=datetime-local]{font-size:.94rem;padding:9px 8px}
-@media (max-width:480px){.fld>input[type=datetime-local]{font-size:.85rem;padding:9px 4px}}
+.fld>input[type=date],.fld>input[type=time]{padding:9px 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .row .btn{flex:1}
-.two,.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two,.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .quad>*{min-width:0}
-.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .two>*,.three>*{min-width:0}
-@media (max-width:640px){.three{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 手機：日期欄自己佔一整列，iOS 的原生日期控制項才不會撐破格線 */
+@media (max-width:560px){.quad .fld.fdt{grid-column:1/-1}}
 .opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
 .opt{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 13px;font-size:.86rem;color:var(--muted)}
 .opt[aria-pressed=true]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);border-color:transparent;font-weight:700}
@@ -323,7 +324,7 @@ button.lh .small{flex:1}
 }
 @media (min-width:820px){
   #tEdit.modal:not([hidden]),#nEdit.modal:not([hidden]){width:min(760px,calc(100vw - 24px))}
-  .quad{grid-template-columns:1.35fr 1fr 1.35fr 1fr}
+  .quad{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
   #nEdit textarea#nB{min-height:320px}
 }
 </style>
@@ -650,9 +651,9 @@ function editTrade(id){
     '<label class="fld">商品<select id="eSym">'+symOpts()+'</select></label>'+
     '<div id="eNewSym" hidden><div class="three"><label class="fld">代碼<input type="text" id="eNc" maxlength="12" placeholder="例：YM"></label><label class="fld">每點價值<input type="number" id="eNv" inputmode="decimal" step="any" placeholder="5"></label><label class="fld">幣別<select id="eNcur"><option value="TWD">TWD</option><option value="USD">USD</option></select></label></div></div>'+
     '<div class="fld">方向<div class="opts" id="eDir"><button type="button" class="opt" data-d="long">做多</button><button type="button" class="opt" data-d="short">做空</button></div></div>'+
-    '<div class="quad"><label class="fld">進場日期<input type="date" id="eDate" value="'+esc(t.date)+'"></label>'+
+    '<div class="quad"><label class="fld fdt">進場日期<input type="date" id="eDate" value="'+esc(t.date)+'"></label>'+
+      '<label class="fld fdt">出場日期<input type="date" id="eOutD" value="'+esc(t.closed?(t.outDate||t.date):todayYMD())+'"></label>'+
       '<label class="fld">進場價<input type="number" id="eInP" inputmode="decimal" step="any" value="'+(t.inPx||"")+'"></label>'+
-      '<label class="fld">出場日期<input type="date" id="eOutD" value="'+esc(t.closed?(t.outDate||t.date):todayYMD())+'"></label>'+
       '<label class="fld">出場價<input type="number" id="eOutP" inputmode="decimal" step="any" value="'+(t.closed&&t.outPx?t.outPx:"")+'"></label></div>'+
     '<div class="quad"><label class="fld">口數<input type="number" id="eQty" inputmode="numeric" min="1" step="1" value="'+(t.qty||1)+'"></label>'+
       '<label class="fld">手續費＋稅<input type="number" id="eFee" inputmode="decimal" step="any" value="'+(t.fee||"")+'"></label>'+
@@ -737,7 +738,7 @@ function editTrade(id){
   function drawShots(){
     var box=$("eShots");box.innerHTML="";
     shots.forEach(function(sid){
-      var w=document.createElement("div");w.className="w";
+      var w=document.createElement("div");w.className="shw";
       var im=document.createElement("img");im.alt="截圖";im.loading="lazy";
       imgGet(sid).then(function(d){if(d)im.src=d});
       im.onclick=function(){imgGet(sid).then(function(d){if(d)lightbox(d)})};
@@ -833,7 +834,7 @@ function eqSvg(list,cur){
   var ar=d+" L"+w+" "+y(mn).toFixed(1)+" L0 "+y(mn).toFixed(1)+" Z";
   return '<svg class="eq" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-label="權益曲線">'+
     '<path class="ar" d="'+ar+'"/>'+(mn<0&&mx>0?'<line class="zero" x1="0" y1="'+y(0).toFixed(1)+'" x2="'+w+'" y2="'+y(0).toFixed(1)+'"/>':'')+
-    '<path class="ln" d="'+d+'"/></svg>';
+    '<path class="cln" d="'+d+'"/></svg>';
 }
 function groupTable(list,cur,title,keyfn){
   var m={};
@@ -957,7 +958,7 @@ function editNote(id){
   function drawShots(){
     var box=$("nShots");box.innerHTML="";
     shots.forEach(function(sid){
-      var w=document.createElement("div");w.className="w";
+      var w=document.createElement("div");w.className="shw";
       var im=document.createElement("img");im.alt="";imgGet(sid).then(function(d){if(d)im.src=d});
       im.onclick=function(){imgGet(sid).then(function(d){if(d)lightbox(d)})};
       var del=document.createElement("button");del.type="button";del.className="del";del.textContent="✕";
