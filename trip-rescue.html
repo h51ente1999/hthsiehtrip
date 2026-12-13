@@ -183,9 +183,9 @@ $("scan").onclick=function(){
 /* ---------- 二、分享連結 ---------- */
 function sid(line){
   line=(line||"").trim();if(!line)return "";
-  var m=line.match(/[?&]share=([A-Za-z0-9_-]{16,64})/);
+  var m=line.match(/[?&]share=([A-Za-z0-9_-]{10,64})/);
   if(m)return m[1];
-  if(/^[A-Za-z0-9_-]{16,64}$/.test(line))return line;
+  if(/^[A-Za-z0-9_-]{10,64}$/.test(line))return line;
   return "";
 }
 function build(r){
@@ -293,7 +293,7 @@ $("reGo").onclick=function(){
   if(!to&&!sidv){msg("rMsg","分享 ID 和編號至少要填一個。","e");return}
   if(to&&!/^[A-Za-z0-9_-]{1,40}$/.test(to)){msg("rMsg","編號格式不對。","e");return}
   if(to&&to===from){msg("rMsg","新舊編號一樣，編號那欄可以留空。","e");return}
-  if(sidv&&!/^[A-Za-z0-9_-]{16,64}$/.test(sidv)){msg("rMsg","分享 ID 格式不對，應該是 16 到 64 個英數字。","e");return}
+  if(sidv&&!/^[A-Za-z0-9_-]{10,64}$/.test(sidv)){msg("rMsg","分享 ID 格式不對，應該是 10 到 64 個英數字。","e");return}
   var idx=null;try{idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){}
   if(!idx||!idx.list){msg("rMsg","讀不到這台裝置的行程索引。","e");return}
   if(to&&idx.list.some(function(e){return e.id===to})){msg("rMsg","這台裝置上已經有一個行程用這個編號了，先把它處理掉再來。","e");return}
