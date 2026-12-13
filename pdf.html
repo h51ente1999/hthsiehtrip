@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://cdnjs.cloudflare.com blob: data:; worker-src blob:; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<title>PDF 工具箱</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%233fa4e0'/%3E%3Cstop%20offset='1'%20stop-color='%238a6fb0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='url(%23g)'/%3E%3Cpath%20d='M18%2014h20l10%2010v26a2%202%200%2001-2%202H18a2%202%200%2001-2-2V16a2%202%200%20012-2z'%20fill='none'%20stroke='%23fff'%20stroke-width='3.5'%20stroke-linejoin='round'/%3E%3Cpath%20d='M38%2014v10h10'%20fill='none'%20stroke='%23fff'%20stroke-width='3.5'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#5a8dbd">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<script>
+/* 沿用主站的主題色（travel-spots-v1-theme），讀不到就用預設 */
+(function(){
+  var D={"--bg":"#f1f4fa","--surface":"#ffffff","--ink":"#222838","--accent":"#5a8dbd","--food":"#c8805f"},th={};
+  try{var r=localStorage.getItem("travel-spots-v1-theme");if(r){var o=JSON.parse(r)||{};
+    if(o["--bg"])th["--bg"]=o["--bg"];if(o["--surface"])th["--surface"]=o["--surface"];
+    if(o["--ink"])th["--ink"]=o["--ink"];if(o["--blue"])th["--accent"]=o["--blue"];
+    if(o["--tag-food"])th["--food"]=o["--tag-food"];}}catch(e){}
+  var st=document.documentElement.style;Object.keys(D).forEach(function(k){st.setProperty(k,th[k]||D[k])});
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--ok:#2d8a5a;--warn:#c0392b;--sel:var(--accent);--line:color-mix(in srgb,var(--ink) 16%,transparent);--muted:color-mix(in srgb,var(--ink) 55%,transparent)}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#161b24;--surface:#1f2630;--ink:#e8ecf3;--accent:#6fa8d6;--food:#d8926a}
+}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Huninn","Noto Serif TC",-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:40px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{padding:22px 0 10px}
+h1{font-size:1.5rem;margin:0 0 4px;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:.92rem;margin:0}
+.priv{margin:10px 0 0;font-size:.82rem;color:var(--muted);background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.priv b{color:var(--ink)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0 0;border-bottom:2px solid var(--line)}
+nav.tabs button{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.98rem;padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+section.tab{display:none;padding:18px 0 0;animation:fade .25s both}
+section.tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.h2{font-size:1.1rem;margin:0 0 4px}
+.lead{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+button.btn{appearance:none;font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;cursor:pointer;transition:transform .1s,background .15s}
+button.btn:hover{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+button.btn:active{transform:scale(.97)}
+button.btn:disabled{opacity:.45;cursor:default}
+button.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.btn.pri:hover{filter:brightness(1.05)}
+button.btn.sm{padding:5px 10px;font-size:.86rem;border-radius:8px}
+button.btn.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--muted);background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.hot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.drop b{color:var(--ink)}
+.drop .big{font-size:2rem;line-height:1;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.mt{margin-top:14px}
+.flist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.flist li{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.flist .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flist .meta{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.flist .ib{appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px 6px;border-radius:6px;line-height:1}
+.flist .ib:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.82rem;color:var(--muted)}
+.field input,.field select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{appearance:none;border:0;background:var(--surface);color:var(--ink);font:inherit;padding:8px 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.msg{margin-top:14px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.msg.show{display:block}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.msg.err{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.msg.info{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink)}
+.hint{color:var(--muted);font-size:.84rem}
+.prog{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.prog.show{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+/* 工作區 */
+.board{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
+.board>.bh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.board .bh input.nm{flex:1;min-width:120px;font:inherit;font-weight:700;border:1px solid transparent;background:none;color:var(--ink);padding:4px 6px;border-radius:7px}
+.board .bh input.nm:hover,.board .bh input.nm:focus{border-color:var(--line);outline:none}
+.board .bh .ct{color:var(--muted);font-size:.82rem}
+.grid{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
+.pg{position:relative;width:104px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 4%,var(--surface));cursor:pointer}
+.pg.sel{outline:3px solid var(--sel);border-color:var(--sel)}
+.pg .thumb{width:100%;height:132px;display:flex;align-items:center;justify-content:center;background:#fff}
+.pg .thumb img{max-width:100%;max-height:100%;display:block}
+.pg .thumb .ph{color:#aaa;font-size:.8rem}
+.pg .no{position:absolute;left:0;bottom:0;right:0;background:color-mix(in srgb,#000 55%,transparent);color:#fff;font-size:.72rem;text-align:center;padding:1px 0}
+.pg .ck{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:5px;border:2px solid #fff;background:color-mix(in srgb,#000 35%,transparent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.8rem;line-height:1}
+.pg.sel .ck{background:var(--sel);border-color:#fff}
+.caret{width:6px;align-self:stretch;min-height:132px;border-radius:4px;cursor:pointer;flex:none}
+.caret:hover{background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.caret.on{background:var(--accent)}
+.tbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:14px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tbar .cnt{font-size:.85rem;color:var(--muted);margin-right:auto}
+.tbar .clip{font-size:.8rem;color:var(--accent)}
+footer.ft{max-width:1080px;margin:28px auto 0;padding:0 16px;color:var(--muted);font-size:.78rem;text-align:center}
+footer.ft a{color:inherit}
+@media (max-width:560px){
+  .pg{width:calc(33.33% - 6px)}
+  .pg .thumb{height:auto;aspect-ratio:3/4}
+  h1{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>PDF 工具箱</h1>
+    <p class="sub">合併、跨檔搬頁、轉圖片、移除密碼 — 學術用途</p>
+    <p class="priv">🔒 <b>檔案不會上傳</b>：所有處理都在這個瀏覽器分頁裡完成。第一次開啟會從 CDN 下載 PDF 引擎（約 1–2 MB），之後靠離線快取就能用。</p>
+    <nav class="tabs" id="tabs">
+      <button data-tab="merge" class="on">合併</button>
+      <button data-tab="edit">編輯／跨檔搬頁</button>
+      <button data-tab="img">轉圖片</button>
+      <button data-tab="unlock">移除密碼</button>
+    </nav>
+  </header>
+
+  <!-- 合併 -->
+  <section class="tab on" id="t-merge">
+    <h2 class="h2">合併多份 PDF</h2>
+    <p class="lead">依下面的順序接成一份。用 ↑ ↓ 調整順序。</p>
+    <div class="drop" id="mDrop"><div class="big">＋</div><b>點這裡或拖曳進來</b><br>加入 PDF 檔</div>
+    <input type="file" id="mFile" accept="application/pdf,.pdf" multiple hidden>
+    <ul class="flist" id="mList"></ul>
+    <div class="row mt">
+      <button class="btn pri" id="mGo" disabled>合併並下載</button>
+      <button class="btn" id="mClear" disabled>清空</button>
+    </div>
+    <div class="prog" id="mProg"><i></i></div>
+    <div class="msg" id="mMsg"></div>
+  </section>
+
+  <!-- 編輯／跨檔搬頁 -->
+  <section class="tab" id="t-edit">
+    <h2 class="h2">編輯多份 PDF、跨檔搬頁</h2>
+    <p class="lead">每份 PDF 會變成一塊工作區。勾選頁面後可以<b>複製／剪下</b>，再點頁與頁之間的細長條選好位置，按<b>貼上</b>就會插進去——不同檔之間也能互搬。</p>
+    <div class="drop" id="eDrop"><div class="big">＋</div><b>點這裡或拖曳進來</b><br>載入 PDF（可多檔）</div>
+    <input type="file" id="eFile" accept="application/pdf,.pdf" multiple hidden>
+    <div class="tbar" id="eBar" style="display:none">
+      <span class="cnt" id="eCnt">尚未選取頁面</span>
+      <button class="btn sm" id="eCopy" disabled>複製</button>
+      <button class="btn sm" id="eCut" disabled>剪下</button>
+      <button class="btn sm" id="ePaste" disabled>貼上</button>
+      <button class="btn sm" id="eRotL" disabled>向左轉</button>
+      <button class="btn sm" id="eRotR" disabled>向右轉</button>
+      <button class="btn sm danger" id="eDel" disabled>刪除頁</button>
+      <span class="clip" id="eClip"></span>
+    </div>
+    <div id="eBoards"></div>
+    <div class="row mt" id="eActions" style="display:none">
+      <button class="btn pri" id="eMergeAll">全部合併成一份下載</button>
+      <button class="btn danger" id="eClear">清空工作區</button>
+    </div>
+    <div class="prog" id="eProg"><i></i></div>
+    <div class="msg" id="eMsg"></div>
+  </section>
+
+  <!-- 轉圖片 -->
+  <section class="tab" id="t-img">
+    <h2 class="h2">PDF 轉 JPG／PNG</h2>
+    <p class="lead">把每一頁輸出成圖片。多張會打包成一個 zip。</p>
+    <div class="drop" id="iDrop"><div class="big">＋</div><b>點這裡或拖曳進來</b><br>選一份 PDF</div>
+    <input type="file" id="iFile" accept="application/pdf,.pdf" hidden>
+    <div id="iOpts" style="display:none">
+      <div class="row mt">
+        <div class="field"><label>格式</label>
+          <div class="seg" id="iFmt"><button data-f="png" class="on">PNG</button><button data-f="jpg">JPG</button></div>
+        </div>
+        <div class="field"><label>解析度</label>
+          <div class="seg" id="iDpi"><button data-d="100">清晰</button><button data-d="150" class="on">高</button><button data-d="300">印刷</button></div>
+        </div>
+        <div class="field" id="iQwrap" style="display:none"><label>JPG 品質</label>
+          <select id="iQ"><option value="0.92" selected>高（92%）</option><option value="0.8">中（80%）</option><option value="0.7">小檔（70%）</option></select>
+        </div>
+      </div>
+      <div class="row mt">
+        <div class="field" style="flex:1;min-width:200px"><label>頁數範圍（例如 1-3,5,8）</label>
+          <input id="iRange" placeholder="留空＝全部" inputmode="numeric"></div>
+      </div>
+      <div class="row mt">
+        <button class="btn pri" id="iGo">轉換並下載</button>
+        <span class="hint" id="iInfo"></span>
+      </div>
+    </div>
+    <div class="prog" id="iProg"><i></i></div>
+    <div class="msg" id="iMsg"></div>
+    <div class="grid" id="iPrev" style="margin-top:14px"></div>
+  </section>
+
+  <!-- 移除密碼 -->
+  <section class="tab" id="t-unlock">
+    <h2 class="h2">移除 PDF 密碼／限制</h2>
+    <p class="lead">解除開啟密碼，或拿掉「不能複製、不能列印」的限制，輸出一份乾淨的 PDF。</p>
+    <div class="drop" id="uDrop"><div class="big">🔓</div><b>點這裡或拖曳進來</b><br>選一份 PDF</div>
+    <input type="file" id="uFile" accept="application/pdf,.pdf" hidden>
+    <div id="uPwWrap" style="display:none" class="row mt">
+      <div class="field" style="flex:1;min-width:200px"><label>這份需要密碼才能開，請輸入</label>
+        <input id="uPw" type="password" placeholder="開啟密碼"></div>
+      <button class="btn" id="uPwGo" style="align-self:flex-end">確認</button>
+    </div>
+    <div id="uOpts" style="display:none">
+      <p class="hint" id="uState" style="margin-top:14px"></p>
+      <div class="row mt">
+        <div class="field"><label>輸出方式</label>
+          <div class="seg" id="uMode"></div>
+        </div>
+        <div class="field" id="uDpiWrap" style="display:none"><label>影像解析度</label>
+          <div class="seg" id="uDpi"><button data-d="150">高</button><button data-d="200" class="on">較清晰</button><button data-d="300">印刷</button></div>
+        </div>
+      </div>
+      <p class="hint" id="uNote" style="margin-top:8px"></p>
+      <div class="row mt">
+        <button class="btn pri" id="uGo">解除並下載</button>
+      </div>
+    </div>
+    <div class="prog" id="uProg"><i></i></div>
+    <div class="msg" id="uMsg"></div>
+  </section>
+</div>
+
+<footer class="ft">全部在瀏覽器內處理，檔案不外傳。 · <a href="index.html">回首頁</a></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+"use strict";
+(function(){
+var V="3.11.174",CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+var CMAP=CDN+"pdf.js/"+V+"/cmaps/",STDF=CDN+"pdf.js/"+V+"/standard_fonts/";
+var $=function(id){return document.getElementById(id)};
+var libsReady=false;
+
+function setupWorker(){
+  try{
+    var wsrc=CDN+"pdf.js/"+V+"/pdf.worker.min.js";
+    var blob=new Blob(["importScripts('"+wsrc+"');"],{type:"application/javascript"});
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(blob);
+  }catch(e){ try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.js/"+V+"/pdf.worker.min.js"}catch(_){} }
+}
+function ensureLibs(){
+  if(libsReady)return true;
+  if(!window.PDFLib||!window.pdfjsLib){return false}
+  setupWorker();libsReady=true;return true;
+}
+function libErr(box){
+  msg(box,"err","載不到 PDF 引擎。請確認這次有連上網路（第一次開啟需要），重新整理再試。");
+}
+
+/* ---------- 共用工具 ---------- */
+function msg(box,kind,text){box.className="msg show "+kind;box.innerHTML=text}
+function clrMsg(box){box.className="msg";box.innerHTML=""}
+function prog(box,p){box.className="prog show";box.firstElementChild.style.width=Math.round(p*100)+"%";if(p>=1)setTimeout(function(){box.className="prog"},500)}
+function readBytes(file){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(new Uint8Array(fr.result))};fr.onerror=function(){rej(fr.error)};fr.readAsArrayBuffer(file)})}
+function dl(data,name,type){
+  var blob=(data instanceof Blob)?data:new Blob([data],{type:type||"application/octet-stream"});
+  var u=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},5000);
+}
+function baseName(n){return (n||"document").replace(/\.pdf$/i,"")}
+function human(b){return b<1024?b+" B":b<1048576?(b/1024).toFixed(0)+" KB":(b/1048576).toFixed(1)+" MB"}
+function parseRange(str,max){
+  str=(str||"").trim();
+  if(!str)return allPages(max);
+  var out=[],seen={};
+  str.split(/[,，、\s]+/).forEach(function(tok){
+    if(!tok)return;
+    var m=tok.split(/[-–—~～到]/);
+    if(m.length===1){var n=parseInt(m[0],10);if(n>=1&&n<=max&&!seen[n]){seen[n]=1;out.push(n)}}
+    else{var a=parseInt(m[0],10)||1,b=parseInt(m[1],10)||max;if(a>b){var t=a;a=b;b=t}
+      for(var i=a;i<=b;i++){if(i>=1&&i<=max&&!seen[i]){seen[i]=1;out.push(i)}}}
+  });
+  return out;
+}
+function allPages(max){var a=[];for(var i=1;i<=max;i++)a.push(i);return a}
+
+function openPdfjs(bytes,password){
+  var o={data:bytes.slice(0),cMapUrl:CMAP,cMapPacked:true,standardFontDataUrl:STDF};
+  if(password)o.password=password;
+  return window.pdfjsLib.getDocument(o).promise;
+}
+async function renderCanvas(pdoc,pageNo,scale,rotExtra,white){
+  var page=await pdoc.getPage(pageNo);
+  var vp=page.getViewport({scale:scale,rotation:((page.rotate||0)+(rotExtra||0))%360});
+  var c=document.createElement("canvas");
+  c.width=Math.max(1,Math.ceil(vp.width));c.height=Math.max(1,Math.ceil(vp.height));
+  var ctx=c.getContext("2d");
+  if(white){ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height)}
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  return c;
+}
+function canvasBlob(c,type,q){return new Promise(function(res){c.toBlob(function(b){res(b)},type,q)})}
+
+/* ---------- 分頁切換 ---------- */
+$("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-tab]");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});
+  var id=b.dataset.tab;
+  ["merge","edit","img","unlock"].forEach(function(t){$("t-"+t).classList.toggle("on",t===id)});
+});
+
+/* 讓拖放與點擊共用 */
+function wireDrop(drop,input,onFiles){
+  drop.addEventListener("click",function(){input.click()});
+  input.addEventListener("change",function(){if(input.files.length)onFiles([].slice.call(input.files));input.value=""});
+  ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("hot")})});
+  ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("hot")})});
+  drop.addEventListener("drop",function(e){
+    var fs=[].slice.call(e.dataTransfer.files).filter(function(f){return /pdf$/i.test(f.name)||f.type==="application/pdf"});
+    if(fs.length)onFiles(fs);
+  });
+}
+
+/* ================= 合併 ================= */
+var mFiles=[];
+wireDrop($("mDrop"),$("mFile"),function(fs){addMerge(fs)});
+async function addMerge(fs){
+  clrMsg($("mMsg"));
+  for(var i=0;i<fs.length;i++){
+    try{var bytes=await readBytes(fs[i]);mFiles.push({name:fs[i].name,size:fs[i].size,bytes:bytes})}
+    catch(e){}
+  }
+  drawMerge();
+}
+function drawMerge(){
+  var ul=$("mList");ul.innerHTML="";
+  mFiles.forEach(function(f,i){
+    var li=document.createElement("li");
+    li.innerHTML='<span class="nm" title="'+escAttr(f.name)+'">'+escHtml(f.name)+'</span>'+
+      '<span class="meta">'+human(f.size)+'</span>'+
+      '<button class="ib" data-up="'+i+'" title="上移">▲</button>'+
+      '<button class="ib" data-dn="'+i+'" title="下移">▼</button>'+
+      '<button class="ib" data-rm="'+i+'" title="移除">✕</button>';
+    ul.appendChild(li);
+  });
+  $("mGo").disabled=mFiles.length<1;$("mClear").disabled=mFiles.length<1;
+}
+$("mList").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.up!=null){var i=+b.dataset.up;if(i>0){var t=mFiles[i];mFiles[i]=mFiles[i-1];mFiles[i-1]=t}}
+  else if(b.dataset.dn!=null){var j=+b.dataset.dn;if(j<mFiles.length-1){var u=mFiles[j];mFiles[j]=mFiles[j+1];mFiles[j+1]=u}}
+  else if(b.dataset.rm!=null){mFiles.splice(+b.dataset.rm,1)}
+  drawMerge();
+});
+$("mClear").onclick=function(){mFiles=[];drawMerge();clrMsg($("mMsg"))};
+$("mGo").onclick=async function(){
+  if(!ensureLibs())return libErr($("mMsg"));
+  if(mFiles.length<1)return;
+  clrMsg($("mMsg"));$("mGo").disabled=true;
+  try{
+    var out=await window.PDFLib.PDFDocument.create();
+    var tot=0,done=0,i;
+    for(i=0;i<mFiles.length;i++){
+      var src=await window.PDFLib.PDFDocument.load(mFiles[i].bytes,{ignoreEncryption:true});
+      var idx=src.getPageIndices();
+      var pages=await out.copyPages(src,idx);
+      pages.forEach(function(p){out.addPage(p)});
+      tot+=idx.length;done++;prog($("mProg"),done/mFiles.length);
+    }
+    var bytes=await out.save();
+    dl(bytes,"合併.pdf","application/pdf");
+    msg($("mMsg"),"ok","完成：合併了 "+mFiles.length+" 份、共 "+tot+" 頁，已下載「合併.pdf」。");
+  }catch(e){
+    msg($("mMsg"),"err","合併失敗："+(e&&e.message||e)+"。如果其中有加密檔，請先到「移除密碼」處理再合併。");
+  }
+  $("mGo").disabled=false;
+};
+
+/* ================= 編輯／跨檔搬頁 ================= */
+var WB={docs:{},boards:[],sel:new Set(),clip:[],caret:null,seq:0};
+wireDrop($("eDrop"),$("eFile"),function(fs){addBoards(fs)});
+async function addBoards(fs){
+  if(!ensureLibs())return libErr($("eMsg"));
+  clrMsg($("eMsg"));
+  for(var i=0;i<fs.length;i++){
+    try{
+      var bytes=await readBytes(fs[i]);
+      var pdoc=await openPdfjs(bytes);
+      var id="d"+(++WB.seq);
+      WB.docs[id]={name:fs[i].name,bytes:bytes,pdoc:pdoc,pages:pdoc.numPages};
+      var refs=[];for(var p=1;p<=pdoc.numPages;p++)refs.push({docId:id,page:p-1,rot:0});
+      WB.boards.push({id:"b"+(++WB.seq),name:baseName(fs[i].name),refs:refs});
+    }catch(e){
+      msg($("eMsg"),"err","「"+escHtml(fs[i].name)+"」載入失敗："+(e&&e.name==="PasswordException"?"這份有密碼，請先到「移除密碼」處理。":(e&&e.message||e)));
+    }
+  }
+  drawBoards();
+}
+var thumbCache={};
+function thumbKey(r){return r.docId+":"+r.page+":"+r.rot}
+function drawBoards(){
+  var wrap=$("eBoards");wrap.innerHTML="";
+  WB.boards.forEach(function(bd){
+    var el=document.createElement("div");el.className="board";el.dataset.bid=bd.id;
+    var hd=document.createElement("div");hd.className="bh";
+    hd.innerHTML='<input class="nm" value="'+escAttr(bd.name)+'" data-rn="'+bd.id+'">'+
+      '<span class="ct">'+bd.refs.length+' 頁</span>'+
+      '<button class="btn sm" data-exp="'+bd.id+'">下載此份</button>'+
+      '<button class="btn sm danger" data-delb="'+bd.id+'">移除</button>';
+    el.appendChild(hd);
+    var grid=document.createElement("div");grid.className="grid";
+    grid.appendChild(caretEl(bd.id,0));
+    bd.refs.forEach(function(r,idx){
+      grid.appendChild(pageEl(bd.id,idx,r));
+      grid.appendChild(caretEl(bd.id,idx+1));
+    });
+    if(!bd.refs.length){var empty=document.createElement("span");empty.className="hint";empty.textContent="（這份已經沒有頁面了，可貼上或移除）";grid.appendChild(empty)}
+    el.appendChild(grid);
+    wrap.appendChild(el);
+  });
+  $("eBar").style.display=WB.boards.length?"flex":"none";
+  $("eActions").style.display=WB.boards.length?"flex":"none";
+  syncBar();
+  fillThumbs();
+}
+function caretEl(bid,idx){
+  var c=document.createElement("div");c.className="caret";c.dataset.cb=bid;c.dataset.ci=idx;
+  if(WB.caret&&WB.caret.board===bid&&WB.caret.idx===idx)c.classList.add("on");
+  c.title="貼上位置";
+  return c;
+}
+function pageEl(bid,idx,r){
+  var key=bid+"#"+idx;
+  var d=document.createElement("div");d.className="pg"+(WB.sel.has(key)?" sel":"");
+  d.dataset.pk=key;
+  d.innerHTML='<div class="ck">'+(WB.sel.has(key)?"✓":"")+'</div>'+
+    '<div class="thumb" data-tk="'+thumbKey(r)+'"><span class="ph">…</span></div>'+
+    '<div class="no">'+(idx+1)+'</div>';
+  return d;
+}
+async function fillThumbs(){
+  var nodes=[].slice.call(document.querySelectorAll("#eBoards .thumb[data-tk]"));
+  for(var i=0;i<nodes.length;i++){
+    var node=nodes[i];if(node.dataset.done)continue;
+    var tk=node.dataset.tk;
+    if(thumbCache[tk]){node.innerHTML='<img src="'+thumbCache[tk]+'">';node.dataset.done="1";continue}
+    var parts=tk.split(":"),docId=parts[0],page=+parts[1],rot=+parts[2];
+    var dd=WB.docs[docId];if(!dd)continue;
+    try{
+      var c=await renderCanvas(dd.pdoc,page+1,0.35,rot,true);
+      var url=c.toDataURL("image/png");
+      thumbCache[tk]=url;node.innerHTML='<img src="'+url+'">';node.dataset.done="1";
+    }catch(e){node.innerHTML='<span class="ph">?</span>'}
+  }
+}
+/* 工作區點擊 */
+$("eBoards").addEventListener("click",function(e){
+  var btn=e.target.closest("button");
+  if(btn){
+    if(btn.dataset.exp)return exportBoard(btn.dataset.exp);
+    if(btn.dataset.delb)return delBoard(btn.dataset.delb);
+    return;
+  }
+  var car=e.target.closest(".caret");
+  if(car){WB.caret={board:car.dataset.cb,idx:+car.dataset.ci};paintCarets();syncBar();return}
+  var pg=e.target.closest(".pg");
+  if(pg){
+    var key=pg.dataset.pk;
+    if(WB.sel.has(key))WB.sel.delete(key);else WB.sel.add(key);
+    pg.classList.toggle("sel");pg.querySelector(".ck").textContent=WB.sel.has(key)?"✓":"";
+    syncBar();
+  }
+});
+$("eBoards").addEventListener("change",function(e){
+  var inp=e.target.closest("input.nm[data-rn]");if(!inp)return;
+  var bd=boardById(inp.dataset.rn);if(bd)bd.name=inp.value.trim()||"未命名";
+});
+function paintCarets(){
+  [].forEach.call(document.querySelectorAll("#eBoards .caret"),function(c){
+    c.classList.toggle("on",!!WB.caret&&WB.caret.board===c.dataset.cb&&+c.dataset.ci===WB.caret.idx);
+  });
+}
+function boardById(id){for(var i=0;i<WB.boards.length;i++)if(WB.boards[i].id===id)return WB.boards[i];return null}
+function selectedRefs(){
+  /* 依工作區與頁序回傳勾選的頁 ref（複本） */
+  var out=[];
+  WB.boards.forEach(function(bd){
+    bd.refs.forEach(function(r,idx){
+      if(WB.sel.has(bd.id+"#"+idx))out.push({ref:{docId:r.docId,page:r.page,rot:r.rot},board:bd.id,idx:idx});
+    });
+  });
+  return out;
+}
+function syncBar(){
+  var n=WB.sel.size;
+  $("eCnt").textContent=n?("已選取 "+n+" 頁"):"點頁面可勾選（可跨不同檔）";
+  $("eCopy").disabled=!n;$("eCut").disabled=!n;$("eDel").disabled=!n;$("eRotL").disabled=!n;$("eRotR").disabled=!n;
+  $("ePaste").disabled=!(WB.clip.length&&WB.caret);
+  $("eClip").textContent=WB.clip.length?("剪貼簿："+WB.clip.length+" 頁"+(WB.caret?"":"（點頁與頁之間選貼上位置）")):"";
+}
+$("eCopy").onclick=function(){var s=selectedRefs();if(!s.length)return;WB.clip=s.map(function(x){return x.ref});syncBar()};
+$("eCut").onclick=function(){
+  var s=selectedRefs();if(!s.length)return;
+  WB.clip=s.map(function(x){return x.ref});
+  removeSelected();
+};
+$("eDel").onclick=function(){removeSelected()};
+function removeSelected(){
+  var s=selectedRefs();if(!s.length)return;
+  /* 依工作區分組，由後往前刪 */
+  var byBoard={};
+  s.forEach(function(x){(byBoard[x.board]=byBoard[x.board]||[]).push(x.idx)});
+  Object.keys(byBoard).forEach(function(bid){
+    var bd=boardById(bid);if(!bd)return;
+    byBoard[bid].sort(function(a,b){return b-a}).forEach(function(idx){bd.refs.splice(idx,1)});
+  });
+  WB.sel.clear();WB.caret=null;drawBoards();
+}
+$("ePaste").onclick=function(){
+  if(!WB.clip.length||!WB.caret)return;
+  var bd=boardById(WB.caret.board);if(!bd)return;
+  var ins=WB.clip.map(function(r){return {docId:r.docId,page:r.page,rot:r.rot}});
+  var at=Math.max(0,Math.min(WB.caret.idx,bd.refs.length));
+  bd.refs.splice.apply(bd.refs,[at,0].concat(ins));
+  WB.caret={board:bd.id,idx:at+ins.length};
+  WB.sel.clear();drawBoards();
+};
+function rotateSel(dir){
+  var s=selectedRefs();if(!s.length)return;
+  s.forEach(function(x){
+    var bd=boardById(x.board);if(!bd)return;var r=bd.refs[x.idx];
+    r.rot=((r.rot+dir)%360+360)%360;
+  });
+  drawBoards();
+}
+$("eRotL").onclick=function(){rotateSel(-90)};
+$("eRotR").onclick=function(){rotateSel(90)};
+function delBoard(id){
+  WB.boards=WB.boards.filter(function(b){return b.id!==id});
+  WB.sel.clear();WB.caret=null;drawBoards();
+}
+$("eClear").onclick=function(){WB.docs={};WB.boards=[];WB.sel.clear();WB.clip=[];WB.caret=null;thumbCache={};drawBoards();clrMsg($("eMsg"))};
+
+async function buildPdf(refs){
+  var out=await window.PDFLib.PDFDocument.create();
+  var cache={};
+  for(var i=0;i<refs.length;i++){
+    var r=refs[i];
+    if(!cache[r.docId]){cache[r.docId]=await window.PDFLib.PDFDocument.load(WB.docs[r.docId].bytes,{ignoreEncryption:true})}
+    var cp=await out.copyPages(cache[r.docId],[r.page]);
+    var pg=cp[0];
+    if(r.rot){var cur=pg.getRotation().angle||0;pg.setRotation(window.PDFLib.degrees((cur+r.rot)%360))}
+    out.addPage(pg);
+    prog($("eProg"),(i+1)/refs.length);
+  }
+  return out.save();
+}
+async function exportBoard(id){
+  if(!ensureLibs())return libErr($("eMsg"));
+  var bd=boardById(id);if(!bd||!bd.refs.length)return msg($("eMsg"),"err","這份沒有頁面可以匯出。");
+  clrMsg($("eMsg"));
+  try{var bytes=await buildPdf(bd.refs);dl(bytes,(bd.name||"export")+".pdf","application/pdf");
+    msg($("eMsg"),"ok","已下載「"+escHtml(bd.name)+".pdf」（"+bd.refs.length+" 頁）。");}
+  catch(e){msg($("eMsg"),"err","匯出失敗："+(e&&e.message||e))}
+}
+$("eMergeAll").onclick=async function(){
+  if(!ensureLibs())return libErr($("eMsg"));
+  var all=[];WB.boards.forEach(function(bd){all=all.concat(bd.refs)});
+  if(!all.length)return msg($("eMsg"),"err","工作區沒有頁面。");
+  clrMsg($("eMsg"));
+  try{var bytes=await buildPdf(all);dl(bytes,"合併.pdf","application/pdf");
+    msg($("eMsg"),"ok","已把 "+WB.boards.length+" 份、共 "+all.length+" 頁合併下載。");}
+  catch(e){msg($("eMsg"),"err","合併失敗："+(e&&e.message||e))}
+};
+
+/* ================= 轉圖片 ================= */
+var IMG={bytes:null,pdoc:null,name:"",fmt:"png",dpi:150,q:0.92};
+wireDrop($("iDrop"),$("iFile"),function(fs){loadImg(fs[0])});
+async function loadImg(file){
+  if(!ensureLibs())return libErr($("iMsg"));
+  clrMsg($("iMsg"));$("iPrev").innerHTML="";
+  try{
+    IMG.bytes=await readBytes(file);IMG.name=file.name;
+    IMG.pdoc=await openPdfjs(IMG.bytes);
+    $("iOpts").style.display="block";
+    $("iInfo").textContent="共 "+IMG.pdoc.numPages+" 頁";
+    $("iDrop").querySelector("b").textContent=file.name;
+  }catch(e){
+    if(e&&e.name==="PasswordException")msg($("iMsg"),"err","這份有密碼，請先到「移除密碼」處理。");
+    else msg($("iMsg"),"err","讀取失敗："+(e&&e.message||e));
+  }
+}
+$("iFmt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});IMG.fmt=b.dataset.f;
+  $("iQwrap").style.display=IMG.fmt==="jpg"?"flex":"none";});
+$("iDpi").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});IMG.dpi=+b.dataset.d;});
+$("iQ").addEventListener("change",function(){IMG.q=+this.value});
+$("iGo").onclick=async function(){
+  if(!IMG.pdoc)return;
+  if(!ensureLibs())return libErr($("iMsg"));
+  clrMsg($("iMsg"));$("iPrev").innerHTML="";
+  var pages=parseRange($("iRange").value,IMG.pdoc.numPages);
+  if(!pages.length)return msg($("iMsg"),"err","頁數範圍看不懂，或超出範圍（這份共 "+IMG.pdoc.numPages+" 頁）。");
+  $("iGo").disabled=true;
+  var scale=IMG.dpi/72,type=IMG.fmt==="jpg"?"image/jpeg":"image/png",ext=IMG.fmt==="jpg"?"jpg":"png";
+  var base=baseName(IMG.name);
+  try{
+    var blobs=[],i;
+    for(i=0;i<pages.length;i++){
+      var c=await renderCanvas(IMG.pdoc,pages[i],scale,0,IMG.fmt==="jpg");
+      var b=await canvasBlob(c,type,IMG.q);
+      blobs.push({no:pages[i],blob:b});
+      var small=c.width>240?240/c.width:1;
+      var pv=document.createElement("div");pv.className="pg";
+      pv.innerHTML='<div class="thumb"><img src="'+URL.createObjectURL(b)+'"></div><div class="no">第 '+pages[i]+' 頁</div>';
+      $("iPrev").appendChild(pv);
+      prog($("iProg"),(i+1)/pages.length);
+    }
+    if(blobs.length===1){
+      dl(blobs[0].blob,base+"-p"+blobs[0].no+"."+ext,type);
+      msg($("iMsg"),"ok","已輸出第 "+blobs[0].no+" 頁（"+IMG.dpi+" dpi "+ext.toUpperCase()+"）。");
+    }else{
+      var zip=new window.JSZip();
+      blobs.forEach(function(x){zip.file(base+"-p"+String(x.no).padStart(3,"0")+"."+ext,x.blob)});
+      var zb=await zip.generateAsync({type:"blob"});
+      dl(zb,base+"-圖片.zip","application/zip");
+      msg($("iMsg"),"ok","已把 "+blobs.length+" 頁打包成 zip 下載（"+IMG.dpi+" dpi "+ext.toUpperCase()+"）。下方是預覽。");
+    }
+  }catch(e){msg($("iMsg"),"err","轉換失敗："+(e&&e.message||e))}
+  $("iGo").disabled=false;
+};
+
+/* ================= 移除密碼 ================= */
+var UN={bytes:null,name:"",pdoc:null,needPw:false,pw:"",encrypted:false,mode:"",dpi:200};
+wireDrop($("uDrop"),$("uFile"),function(fs){loadUnlock(fs[0])});
+async function loadUnlock(file){
+  if(!ensureLibs())return libErr($("uMsg"));
+  clrMsg($("uMsg"));$("uOpts").style.display="none";$("uPwWrap").style.display="none";$("uPw").value="";
+  UN.bytes=await readBytes(file);UN.name=file.name;UN.pw="";UN.needPw=false;UN.pdoc=null;
+  $("uDrop").querySelector("b").textContent=file.name;
+  try{
+    UN.pdoc=await openPdfjs(UN.bytes);
+    afterOpen();
+  }catch(e){
+    if(e&&e.name==="PasswordException"){UN.needPw=true;$("uPwWrap").style.display="flex";setTimeout(function(){$("uPw").focus()},50);}
+    else msg($("uMsg"),"err","讀取失敗："+(e&&e.message||e));
+  }
+}
+$("uPwGo").onclick=async function(){
+  var pw=$("uPw").value;if(!pw)return;
+  clrMsg($("uMsg"));
+  try{UN.pdoc=await openPdfjs(UN.bytes,pw);UN.pw=pw;$("uPwWrap").style.display="none";afterOpen();}
+  catch(e){
+    if(e&&e.name==="PasswordException")msg($("uMsg"),"err","密碼不對，再試一次。");
+    else msg($("uMsg"),"err","開啟失敗："+(e&&e.message||e));
+  }
+};
+$("uPw").addEventListener("keydown",function(e){if(e.key==="Enter")$("uPwGo").click()});
+async function afterOpen(){
+  /* 判斷是否真的加密（影響能不能保留文字） */
+  UN.encrypted=false;
+  try{var doc=await window.PDFLib.PDFDocument.load(UN.bytes,{ignoreEncryption:true});UN.encrypted=!!doc.isEncrypted;}
+  catch(e){UN.encrypted=true;}
+  var seg=$("uMode"),modes;
+  if(UN.needPw||UN.encrypted){
+    /* 加密檔：只能用影像版可靠移除；保留文字當作「試試看」 */
+    modes=[["raster","影像版（一定成功）"],["text","試試保留文字"]];
+    UN.mode="raster";
+    $("uState").innerHTML="這份有加密。<b>影像版</b>會把每頁轉成圖片再組成新 PDF，一定能去掉密碼與限制，但文字會變成不能選取。";
+    $("uNote").textContent="「試試保留文字」對只是「禁止複製／列印」的檔常常可行，若打開後排版或文字怪怪的，就改用影像版。";
+    $("uDpiWrap").style.display="flex";
+  }else{
+    /* 沒有加密（可能只是表單或純粹要重存）：直接保留文字 */
+    modes=[["text","保留文字（原樣）"],["raster","影像版"]];
+    UN.mode="text";
+    $("uState").innerHTML="這份沒有開啟密碼。會直接重新輸出一份，<b>文字與排版原樣保留</b>。";
+    $("uNote").textContent="";
+    $("uDpiWrap").style.display="none";
+  }
+  seg.innerHTML=modes.map(function(m,i){return '<button data-m="'+m[0]+'"'+(i===0?' class="on"':'')+'>'+m[1]+'</button>'}).join("");
+  $("uOpts").style.display="block";
+}
+$("uMode").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});UN.mode=b.dataset.m;
+  $("uDpiWrap").style.display=(UN.mode==="raster")?"flex":"none";});
+$("uDpi").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});UN.dpi=+b.dataset.d;});
+$("uGo").onclick=async function(){
+  if(!UN.pdoc)return;
+  if(!ensureLibs())return libErr($("uMsg"));
+  clrMsg($("uMsg"));$("uGo").disabled=true;
+  var base=baseName(UN.name);
+  try{
+    if(UN.mode==="text"){
+      var src=await window.PDFLib.PDFDocument.load(UN.bytes,{ignoreEncryption:true});
+      var out=await window.PDFLib.PDFDocument.create();
+      var pages=await out.copyPages(src,src.getPageIndices());
+      pages.forEach(function(p){out.addPage(p)});
+      var bytes=await out.save();
+      dl(bytes,base+"-已解鎖.pdf","application/pdf");
+      msg($("uMsg"),"ok","已輸出「"+escHtml(base)+"-已解鎖.pdf」，保留原始文字。若打開內容有異常，請改用影像版。");
+    }else{
+      var scale=UN.dpi/72;
+      var outp=await window.PDFLib.PDFDocument.create();
+      var n=UN.pdoc.numPages,i;
+      for(i=1;i<=n;i++){
+        var c=await renderCanvas(UN.pdoc,i,scale,0,true);
+        var jb=await canvasBlob(c,"image/jpeg",0.92);
+        var ab=new Uint8Array(await jb.arrayBuffer());
+        var jpg=await outp.embedJpg(ab);
+        var page=outp.addPage([c.width,c.height]);
+        page.drawImage(jpg,{x:0,y:0,width:c.width,height:c.height});
+        prog($("uProg"),i/n);
+      }
+      var ob=await outp.save();
+      dl(ob,base+"-已解鎖.pdf","application/pdf");
+      msg($("uMsg"),"ok","已輸出「"+escHtml(base)+"-已解鎖.pdf」（影像版，"+UN.dpi+" dpi），密碼與限制都已移除。");
+    }
+  }catch(e){msg($("uMsg"),"err","處理失敗："+(e&&e.message||e))}
+  $("uGo").disabled=false;
+};
+
+/* ---------- 小工具：轉義 ---------- */
+function escHtml(s){return String(s).replace(/[&<>]/g,function(c){return c==="&"?"&amp;":c==="<"?"&lt;":"&gt;"})}
+function escAttr(s){return String(s).replace(/[&<>"]/g,function(c){return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":"&quot;"})}
+
+/* 啟動時先確認引擎 */
+window.addEventListener("load",function(){ensureLibs()});
+window.__parseRange=parseRange; /* 給測試用 */
+})();
+</script>
+</body>
+</html>
