@@ -42,6 +42,8 @@ button:disabled{opacity:.5;cursor:default}
 code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
 .out{width:100%;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#5a8dbd">
 </head>
 <body>
 <div class="wrap">
@@ -441,6 +443,24 @@ try{
   };
   onAuthStateChanged(auth, (u)=>{ if(window.onAuthChanged) window.onAuthChanged(u); });
 }catch(e){ console.error("Firebase init failed", e); }
+</script>
+<script>
+/* 離線快取：線上一律取最新版，沒網路時用上次留下的那份。
+   出問題時開 ?sw=off 解除。 */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  try{
+    if(new URLSearchParams(location.search).get("sw")==="off"){
+      navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});
+      if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
+      return;
+    }
+  }catch(e){}
+  if(location.protocol!=="https:")return;
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
+})();
 </script>
 </body>
 </html>

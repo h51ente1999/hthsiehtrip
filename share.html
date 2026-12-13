@@ -1477,6 +1477,8 @@ body.viewer.vready #vDlRow.ok{display:flex}
 /* 右側那顆下載浮動鈕改由上面兩顆取代 */
 body.viewer #vDl,body.viewer #vDlMenu{display:none!important}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#5a8dbd">
 </head>
 <body class="viewer"><script>(function(){var E=[];function add(x){E.push(String(x).slice(0,140))}window.addEventListener("error",function(e){add(e.target&&e.target.src?"載入失敗 "+e.target.src.split("/").slice(-2).join("/"):(e.message||"error"))},true);window.addEventListener("unhandledrejection",function(e){add("promise: "+((e.reason&&(e.reason.message||e.reason.code))||e.reason))});setTimeout(function(){var v=document.getElementById("viewer"),p=document.querySelector("#vLoad p");if(v&&p&&v.classList.contains("vload")){p.innerHTML="載入逾時<br><small style='display:block;margin-top:8px;opacity:.8;font-size:.75rem;letter-spacing:0;word-break:break-all'>cloud="+!!window.cloud+(E.length?" ／ "+E.join(" ／ "):"")+"</small>"}},8000)})()</script>
 <div id="txov" hidden role="dialog" aria-modal="true" aria-label="給司機看"><div class="ovin"><button type="button" id="txx" aria-label="關閉">✕</button><div class="pre" id="txpre"></div><div class="kr" id="txkr"></div><div class="sub" id="txsub" hidden></div><a class="tel" id="txtel" hidden></a><div class="info"><button type="button" id="txmore" aria-expanded="false"><span>拼音與翻譯</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="txfold"><div class="txin"><div class="rm" id="txrm"></div><div class="cn" id="txcn"></div><div class="en" id="txen"></div></div></div></div></div></div>
@@ -6656,6 +6658,24 @@ try {
 } catch (e) {
   console.error("Firebase init failed", e);
 }
+</script>
+<script>
+/* 離線快取：線上一律取最新版，沒網路時用上次留下的那份。
+   出問題時開 ?sw=off 解除。 */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  try{
+    if(new URLSearchParams(location.search).get("sw")==="off"){
+      navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});
+      if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
+      return;
+    }
+  }catch(e){}
+  if(location.protocol!=="https:")return;
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
+})();
 </script>
 </body>
 </html>

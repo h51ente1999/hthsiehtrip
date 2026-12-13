@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>常用詞彙</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#222a3a;--muted:#667089;--line:#dfe3ec;--accent:#4a7fb5;--accent2:#7b68b0;--on:#fff;--warn:#b3453b;--hit:#e8f0fa;--shadow:0 6px 20px -12px rgba(40,50,90,.35)}
+@media (prefers-color-scheme:dark){:root{--bg:#161a24;--card:#1f2432;--ink:#e8ecf5;--muted:#9aa5bf;--line:#31384b;--accent:#6c9bd0;--accent2:#9b8bd0;--on:#10131b;--warn:#e58b80;--hit:#27304a;--shadow:0 6px 20px -12px #000}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%;min-height:100vh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:16px;flex:1}
+h1{font-size:1.25rem;margin:0}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.top .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:40px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);border-color:transparent;font-weight:600}
+.btn.dirty{outline:3px solid color-mix(in srgb,var(--warn) 55%,transparent);outline-offset:1px}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.5;cursor:default}
+.icon{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+/* lock view */
+.lock{max-width:460px;margin:8vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;box-shadow:var(--shadow)}
+.lock h1{margin-bottom:6px}
+.lock p{color:var(--muted);margin:6px 0 14px;font-size:.92rem}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+.drop.over,.drop:hover{border-color:var(--accent);background:var(--hit);color:var(--ink)}
+.drop b{display:block;color:var(--ink);margin-bottom:2px}
+.fld{display:block;margin:12px 0 0;font-size:.85rem;color:var(--muted)}
+.fld input,.fld textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:1rem}
+.fld input:focus,.fld textarea:focus,#q:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.row .btn{flex:1}
+.err{color:var(--warn);font-size:.9rem;min-height:1.3em;margin-top:8px}
+.file{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:.92rem;margin-bottom:4px}
+.file span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px;line-height:1.7}
+/* main */
+#q{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:1.05rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 12px;font-size:.85rem;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.tags.sub{margin:-2px 0 10px 10px;padding-left:10px;border-left:2px solid var(--line)}
+.chip.sm{padding:2px 10px;font-size:.8rem}
+.chip.mg{display:inline-flex;align-items:center;gap:4px;border-style:dashed}
+.cm .cat{border:1px solid var(--line);border-radius:12px;padding:8px;margin-top:10px;background:var(--bg)}
+.cm .ln{display:flex;gap:4px;align-items:center;margin-top:6px}
+.cm .ln.s{margin-left:18px}
+.cm .ln input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 9px;font-size:.95rem}
+.cm .ln.c input{font-weight:600}
+.cm .ib{width:32px;height:32px;flex:none;border:1px solid var(--line);background:var(--card);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;padding:0;color:var(--muted)}
+.cm .ib:hover:not(:disabled){border-color:var(--accent);color:var(--ink)}
+.cm .ib:disabled{opacity:.3;cursor:default}
+.cm .ib.armed{color:var(--warn);border-color:var(--warn);width:auto;padding:0 8px;font-size:.8rem}
+.cm .add input{border-style:dashed}
+.fld select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:1rem}
+.two{display:flex;gap:8px}.two>*{flex:1;min-width:0}
+.meta{font-size:.82rem;color:var(--muted);margin:4px 2px 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 46px 10px 14px;cursor:pointer;box-shadow:var(--shadow);transition:background .12s}
+.qa{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:8px;margin-bottom:10px}
+.qa:focus-within{border-color:var(--accent);border-style:solid}
+.qa textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;font:inherit;font-size:1rem;line-height:1.5;padding:4px 6px;min-height:28px;max-height:200px;outline:none;color:inherit}
+.qa .btn{height:34px;flex:none}
+.item:hover,.item.sel{background:var(--hit);border-color:var(--accent)}
+.item.flash{background:color-mix(in srgb,var(--accent) 28%,var(--card))}
+.item h3{margin:0 0 2px;font-size:.98rem}
+.item .tx{white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.item .tg{margin-top:5px;display:flex;gap:5px;flex-wrap:wrap}
+.item .tg span{font-size:.75rem;color:var(--muted);background:var(--bg);border-radius:99px;padding:0 9px}
+.item .ed{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:transparent;border-radius:8px;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.item .ed:hover{background:var(--bg);color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(10,14,25,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.modal{background:var(--card);border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:18px;border:1px solid var(--line)}
+.modal h2{margin:0 0 4px;font-size:1.1rem}
+.modal textarea{min-height:130px;resize:vertical}
+.chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.92rem}
+.chk input{width:18px;height:18px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1f2937;color:#fff;border-radius:99px;padding:9px 18px;font-size:.92rem;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:30}
+#toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 16px 22px}
+</style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#5a8dbd">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- 上鎖／載入畫面 -->
+  <section id="lockView" class="lock">
+    <h1>常用詞彙</h1>
+    <p id="lockLead">這個頁面不會把資料存在瀏覽器，也不會連到網路。每次使用請載入你的加密備份檔。</p>
+
+    <div id="stepFile">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="選擇備份檔">
+        <b>把備份檔拖進來，或點這裡選擇</b>
+        <span>.json 加密備份檔</span>
+      </div>
+      <div class="row"><button class="btn" id="btnNew" type="button">還沒有備份？建立新的詞庫</button></div>
+    </div>
+
+    <form id="stepPw" hidden autocomplete="off">
+      <div class="file"><span id="fileName"></span><button class="btn" type="button" id="btnOther">換檔案</button></div>
+      <label class="fld">密碼<input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="err" id="pwErr" role="alert"></div>
+      <div class="row"><button class="btn pri" type="submit" id="btnOpen">解鎖</button></div>
+    </form>
+
+    <form id="stepNew" hidden autocomplete="off">
+      <label class="fld">設定密碼（至少 4 個字元）<input id="np1" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <label class="fld">再輸入一次<input id="np2" type="password" autocomplete="new-password" spellcheck="false"></label>
+      <p class="note" style="margin-top:10px"><b>請務必記住密碼。</b>密碼不會存在任何地方，忘記就無法復原。<br><span id="weak1" style="color:var(--warn)"></span></p>
+      <div class="err" id="newErr" role="alert"></div>
+      <div class="row"><button class="btn" type="button" id="btnNewBack">返回</button><button class="btn pri" type="submit">建立</button></div>
+    </form>
+
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <p class="note">資料以密碼加密（AES-256-GCM），解鎖後只存在這個分頁的記憶體裡，關掉頁面就清空。修改後要按「儲存」，才會寫回你的備份檔。</p>
+  </section>
+
+  <!-- 主畫面 -->
+  <section id="mainView" hidden>
+    <div class="top">
+      <h1>常用詞彙</h1><span class="sp"></span>
+      <button class="btn pri" id="btnAdd" type="button" title="新增詞彙 (Alt+N，或在搜尋框按 Shift+Enter)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>新增</span></button>
+      <button class="btn" id="btnSave" type="button" title="儲存加密備份 (Ctrl+S)">儲存</button>
+      <button class="btn icon" id="btnSet" type="button" title="設定" aria-label="設定"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      <button class="btn icon" id="btnLock" type="button" title="立即上鎖" aria-label="立即上鎖"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></button>
+    </div>
+    <input id="q" type="search" placeholder="搜尋（按 / 快速跳到這裡，Enter 複製第一筆）" autocomplete="off" spellcheck="false" aria-label="搜尋">
+    <div class="tags" id="tagBar"></div>
+    <div class="tags sub" id="subBar" hidden></div>
+    <div class="meta" id="meta"></div>
+    <div class="qa" id="qa"><textarea id="qaText" rows="1" maxlength="20000" placeholder="直接輸入新詞彙，Enter 加入" aria-label="快速新增詞彙"></textarea><button class="btn pri" type="button" id="qaAdd">加入</button></div>
+    <div class="list" id="list"></div>
+  </section>
+
+</div>
+
+<div id="toast" role="status"></div>
+<div id="modalHost"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var enc=new TextEncoder(),dec=new TextDecoder();
+var MINPW=4,ITER=600000,AAD=enc.encode("phrasebook-v1");
+
+/* ---------- 加解密（Web Crypto：PBKDF2-SHA256 + AES-256-GCM） ---------- */
+function b64(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){var bin=atob(s),b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b}
+async function deriveKey(pw,salt,iter){
+  var km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptItems(items,cats,key,salt,iter){
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var pt=enc.encode(JSON.stringify({v:1,items:items,cats:cats}));
+  var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv,additionalData:AAD},key,pt);
+  return {app:"phrasebook",v:1,kdf:{alg:"PBKDF2-SHA256",iter:iter,salt:b64(salt)},iv:b64(iv),data:b64(ct)};
+}
+function validFile(o){
+  return o&&o.app==="phrasebook"&&o.v===1&&o.kdf&&o.kdf.alg==="PBKDF2-SHA256"&&Number.isInteger(o.kdf.iter)&&o.kdf.iter>=100000&&o.kdf.iter<=5000000&&typeof o.kdf.salt==="string"&&typeof o.iv==="string"&&typeof o.data==="string";
+}
+async function decryptFile(o,pw){
+  var salt=unb64(o.kdf.salt),key=await deriveKey(pw,salt,o.kdf.iter),pt;
+  try{pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv),additionalData:AAD},key,unb64(o.data))}
+  catch(e){var err=new Error("bad");err.code="bad";throw err}
+  var d=JSON.parse(dec.decode(pt));
+  if(!d||!Array.isArray(d.items))throw new Error("format");
+  var items=d.items.map(clean).filter(Boolean);
+  return {items:items,cats:normCats(d.cats,items),key:key,salt:salt,iter:o.kdf.iter};
+}
+function clean(x){
+  if(!x||typeof x!=="object")return null;
+  var t=typeof x.text==="string"?x.text:"";
+  if(!t.trim())return null;
+  var cat=typeof x.cat==="string"?x.cat.trim():"",sub=typeof x.sub==="string"?x.sub.trim():"";
+  if(!cat&&Array.isArray(x.tags)&&typeof x.tags[0]==="string")cat=x.tags[0].trim();  /* 舊版備份：第一個標籤當分類 */
+  if(!cat)sub="";
+  return {id:typeof x.id==="string"&&x.id?x.id:uid(),text:t,cat:cat,sub:sub,ts:Number(x.ts)||0};
+}
+/* 分類清單：[{name,subs:[...]}]，順序就是顯示順序；備份裡沒有的分類由詞彙補上 */
+function normCats(cats,items){
+  var out=[],seen={};
+  function get(n){if(!seen[n]){seen[n]={name:n,subs:[]};out.push(seen[n])}return seen[n]}
+  if(Array.isArray(cats))cats.forEach(function(c){
+    if(!c||typeof c.name!=="string"||!c.name.trim())return;
+    var g=get(c.name.trim());
+    if(Array.isArray(c.subs))c.subs.forEach(function(n){if(typeof n==="string"&&n.trim()&&g.subs.indexOf(n.trim())<0)g.subs.push(n.trim())});
+  });
+  items.forEach(function(it){if(it.cat){var g=get(it.cat);if(it.sub&&g.subs.indexOf(it.sub)<0)g.subs.push(it.sub)}});
+  return out;
+}
+function findCat(n){for(var i=0;i<S.cats.length;i++)if(S.cats[i].name===n)return S.cats[i];return null}
+function ensureCat(cat,sub){
+  if(!cat)return;var g=findCat(cat);if(!g){g={name:cat,subs:[]};S.cats.push(g)}
+  if(sub&&g.subs.indexOf(sub)<0)g.subs.push(sub);
+}
+function uid(){var a=crypto.getRandomValues(new Uint8Array(9));return b64(a).replace(/[+/=]/g,"x")}
+
+/* ---------- 狀態（只存在記憶體，不寫入任何瀏覽器儲存空間） ---------- */
+var S={items:[],cats:[],key:null,salt:null,iter:ITER,handle:null,fileName:"",dirty:false,pending:null,sel:0,cat:"",sub:"",lockMin:5,view:[]};
+var idleT=null,toastT=null;
+
+function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove("on")},1800)}
+function show(v){$("lockView").hidden=v!=="lock";$("mainView").hidden=v!=="main"}
+function step(n){$("stepFile").hidden=n!=="file";$("stepPw").hidden=n!=="pw";$("stepNew").hidden=n!=="new"}
+
+/* ---------- 載入備份 ---------- */
+function setPending(obj,name,handle,lead){
+  S.pending={obj:obj,name:name,handle:handle||null};
+  $("fileName").textContent=name;$("pw").value="";$("pwErr").textContent="";
+  if(lead)$("lockLead").textContent=lead;
+  step("pw");setTimeout(function(){$("pw").focus()},30);
+}
+async function readFile(file,handle){
+  try{
+    var o=JSON.parse(await file.text());
+    if(!validFile(o)){toast("這不是詞庫備份檔");return}
+    setPending(o,file.name,handle);
+  }catch(e){toast("讀不了這個檔案")}
+}
+async function pickFile(){
+  if(window.showOpenFilePicker){
+    try{
+      var hs=await window.showOpenFilePicker({types:[{description:"詞庫備份",accept:{"application/json":[".json"]}}],multiple:false});
+      await readFile(await hs[0].getFile(),hs[0]);return;
+    }catch(e){if(e&&e.name==="AbortError")return}
+  }
+  $("fileIn").click();
+}
+$("drop").onclick=pickFile;
+$("drop").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pickFile()}};
+$("fileIn").onchange=function(){var f=this.files&&this.files[0];this.value="";if(f)readFile(f,null)};
+["dragenter","dragover"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();if(!$("lockView").hidden)$("drop").classList.add("over")})});
+document.addEventListener("dragleave",function(e){if(e.target===document||e.target===document.documentElement)$("drop").classList.remove("over")});
+document.addEventListener("drop",async function(e){
+  e.preventDefault();$("drop").classList.remove("over");
+  if($("lockView").hidden||$("stepNew").hidden===false)return;
+  var dt=e.dataTransfer;if(!dt)return;
+  var it=dt.items&&dt.items[0],h=null,f=null;
+  if(it&&it.getAsFileSystemHandle){try{h=await it.getAsFileSystemHandle();if(h&&h.kind==="file")f=await h.getFile();else h=null}catch(x){h=null}}
+  if(!f)f=dt.files&&dt.files[0];
+  if(f)readFile(f,h);
+});
+$("btnOther").onclick=function(){S.pending=null;step("file");$("lockLead").textContent="這個頁面不會把資料存在瀏覽器，也不會連到網路。每次使用請載入你的加密備份檔。"};
+
+$("stepPw").onsubmit=async function(e){
+  e.preventDefault();
+  var p=S.pending;if(!p)return;
+  var pw=$("pw").value;if(!pw){$("pwErr").textContent="請輸入密碼。";return}
+  var b=$("btnOpen");b.disabled=true;b.textContent="解鎖中…";$("pwErr").textContent="";
+  try{
+    var r=await decryptFile(p.obj,pw);
+    S.items=r.items;S.cats=r.cats;S.key=r.key;S.salt=r.salt;S.iter=r.iter;
+    if(p.locked){S.dirty=p.dirty}else{S.handle=p.handle;S.fileName=p.name;S.dirty=false;S.sel=0;S.cat="";S.sub=""}
+    S.pending=null;$("pw").value="";
+    enterMain();
+  }catch(err){
+    $("pwErr").textContent=err&&err.code==="bad"?"密碼錯誤，或檔案已損毀。":"檔案內容無法讀取。";
+    $("pw").select();
+  }
+  b.disabled=false;b.textContent="解鎖";
+};
+
+/* ---------- 建立新詞庫 ---------- */
+$("btnNew").onclick=function(){step("new");$("np1").value=$("np2").value="";$("newErr").textContent="";setTimeout(function(){$("np1").focus()},30)};
+$("btnNewBack").onclick=function(){step("file")};
+var WEAK="提醒：4 到 7 個字元的短密碼，有人拿到你的備份檔時，用電腦很快就能猜出來。只適合防一般人窺看。";
+function weakMsg(v){return v.length>=MINPW&&v.length<8?WEAK:""}
+$("np1").addEventListener("input",function(){$("weak1").textContent=weakMsg(this.value)});
+$("stepNew").onsubmit=async function(e){
+  e.preventDefault();
+  var a=$("np1").value,b=$("np2").value;
+  if(a.length<MINPW){$("newErr").textContent="密碼至少要 "+MINPW+" 個字元。";return}
+  if(a!==b){$("newErr").textContent="兩次輸入的密碼不一樣。";return}
+  $("newErr").textContent="建立中…";
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  S.key=await deriveKey(a,salt,ITER);S.salt=salt;S.iter=ITER;S.items=[];S.cats=[];S.handle=null;S.fileName="";S.dirty=true;S.sel=0;S.cat="";S.sub="";
+  $("np1").value=$("np2").value="";$("newErr").textContent="";
+  enterMain();toast("已建立，記得按「儲存」存成備份檔");
+};
+
+/* ---------- 主畫面 ---------- */
+function enterMain(){
+  show("main");$("q").value="";render();resetIdle();
+  setTimeout(function(){$("q").focus()},30);
+  updateDirty();
+}
+function markDirty(){S.dirty=true;updateDirty()}
+function updateDirty(){var b=$("btnSave");b.classList.toggle("dirty",S.dirty);b.textContent="儲存"}
+window.addEventListener("beforeunload",function(e){if(S.key&&S.dirty){e.preventDefault();e.returnValue=""}});
+
+function norm(s){return String(s).toLowerCase()}
+function filtered(){
+  var q=norm($("q").value).trim().split(/\s+/).filter(Boolean);
+  return S.items.filter(function(it){
+    if(S.cat==="*"){if(it.cat)return false}
+    else if(S.cat){if(it.cat!==S.cat)return false;if(S.sub&&it.sub!==S.sub)return false}
+    var hay=norm(it.text+"\n"+it.cat+"\n"+it.sub);
+    return q.every(function(w){return hay.indexOf(w)>=0});
+  });
+}
+var ICO={
+  up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'
+};
+function ico(n,sz){return '<svg viewBox="0 0 24 24" width="'+(sz||16)+'" height="'+(sz||16)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICO[n]+'</svg>'}
+function chip(label,on,fn,cls){var c=document.createElement("button");c.type="button";c.className="chip"+(cls?" "+cls:"")+(on?" on":"");c.textContent=label;c.onclick=fn;return c}
+function render(){
+  if(S.cat&&S.cat!=="*"&&!findCat(S.cat)){S.cat="";S.sub=""}
+  var cg=S.cat&&S.cat!=="*"?findCat(S.cat):null;
+  if(S.sub&&(!cg||cg.subs.indexOf(S.sub)<0))S.sub="";
+  var tb=$("tagBar");tb.textContent="";
+  var hasNone=S.items.some(function(it){return !it.cat});
+  tb.appendChild(chip("全部",S.cat==="",function(){S.cat="";S.sub="";S.sel=0;render()}));
+  S.cats.forEach(function(g){tb.appendChild(chip(g.name,S.cat===g.name,function(){S.cat=g.name;S.sub="";S.sel=0;render()}))});
+  if(S.cats.length&&hasNone)tb.appendChild(chip("未分類",S.cat==="*",function(){S.cat="*";S.sub="";S.sel=0;render()}));
+  var mg=chip("",false,openCats,"mg");mg.innerHTML=ico("folder",14)+"<span>管理分類</span>";tb.appendChild(mg);
+  var sb=$("subBar");sb.textContent="";
+  if(cg&&cg.subs.length){
+    sb.hidden=false;
+    sb.appendChild(chip("全部",S.sub==="",function(){S.sub="";S.sel=0;render()},"sm"));
+    cg.subs.forEach(function(n){sb.appendChild(chip(n,S.sub===n,function(){S.sub=n;S.sel=0;render()},"sm"))});
+  }else sb.hidden=true;
+  S.view=filtered();
+  if(S.sel>=S.view.length)S.sel=Math.max(0,S.view.length-1);
+  $("meta").textContent=S.items.length?("共 "+S.items.length+" 筆"+(S.view.length!==S.items.length?"，符合 "+S.view.length+" 筆":"")+"　點一下卡片就複製"):"";
+  var L=$("list");L.textContent="";
+  if(!S.view.length){
+    var em=document.createElement("div");em.className="empty";
+    em.textContent=S.items.length?"沒有符合的詞彙。":"還沒有詞彙。在上方空白欄直接輸入就能新增。";
+    var qv=$("q").value.trim();
+    if(qv){var nb=document.createElement("button");nb.type="button";nb.className="btn pri";nb.style.cssText="display:flex;margin:12px auto 0";nb.textContent="以「"+(qv.length>16?qv.slice(0,16)+"…":qv)+"」新增";nb.onclick=function(){openEdit(null,qv)};em.appendChild(nb)}
+    L.appendChild(em);return;
+  }
+  S.view.forEach(function(it,i){
+    var d=document.createElement("div");d.className="item"+(i===S.sel?" sel":"");d.dataset.id=it.id;d.tabIndex=0;d.setAttribute("role","button");
+    var t=document.createElement("div");t.className="tx";t.textContent=it.text;d.appendChild(t);
+    if(it.cat&&!(S.cat&&S.cat!=="*"&&S.sub)){var tg=document.createElement("div");tg.className="tg";var sp=document.createElement("span");sp.textContent=it.cat+(it.sub?" › "+it.sub:"");tg.appendChild(sp);d.appendChild(tg)}
+    var ed=document.createElement("button");ed.type="button";ed.className="ed";ed.title="編輯";ed.setAttribute("aria-label","編輯");ed.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    ed.onclick=function(ev){ev.stopPropagation();openEdit(it.id)};d.appendChild(ed);
+    d.onclick=function(){S.sel=i;copyItem(it,d)};
+    d.onkeydown=function(ev){if(ev.key==="Enter"&&ev.target===d){ev.preventDefault();copyItem(it,d)}};
+    L.appendChild(d);
+  });
+}
+$("q").addEventListener("input",function(){S.sel=0;render()});
+$("q").addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    e.preventDefault();if(!S.view.length)return;
+    S.sel=(S.sel+(e.key==="ArrowDown"?1:-1)+S.view.length)%S.view.length;render();
+    var el=$("list").children[S.sel];if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"});
+  }else if(e.key==="Enter"&&(e.shiftKey||e.ctrlKey||e.metaKey)){
+    e.preventDefault();openEdit(null,$("q").value.trim());
+  }else if(e.key==="Enter"){
+    e.preventDefault();var it=S.view[S.sel];if(it)copyItem(it,$("list").children[S.sel]);
+  }else if(e.key==="Escape"){if($("q").value){$("q").value="";S.sel=0;render()}}
+});
+
+/* ---------- 複製 ---------- */
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0;left:-9999px";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");ta.remove();return ok}catch(e){return false}
+}
+async function copyItem(it,el){
+  var ok=await copyText(it.text);
+  if(ok){
+    toast("已複製："+it.text.replace(/\s+/g," ").slice(0,24)+(it.text.length>24?"…":""));
+    if(el){el.classList.add("flash");setTimeout(function(){el.classList.remove("flash")},260)}
+  }else toast("複製失敗，請手動選取文字");
+}
+
+/* ---------- 新增／編輯 ---------- */
+function modal(html,onMount){
+  var host=$("modalHost");
+  host.innerHTML='<div class="mask" id="mask"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var m=$("mask");
+  m.addEventListener("mousedown",function(e){if(e.target===m)closeModal()});
+  if(onMount)onMount(m);
+  return m;
+}
+function closeModal(){$("modalHost").textContent="";setTimeout(function(){if(S.key)$("q").focus()},10)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function openEdit(id,pre){
+  var it=id?S.items.filter(function(x){return x.id===id})[0]:null;
+  var c0=it?it.cat:(S.cat&&S.cat!=="*"?S.cat:""),s0=it?it.sub:(S.cat&&S.cat!=="*"?S.sub:"");
+  modal('<h2>'+(it?"編輯詞彙":"新增詞彙")+'</h2>'+
+    '<label class="fld">內容<textarea id="eText" maxlength="20000">'+esc(it?it.text:(pre||""))+'</textarea></label>'+
+    '<div class="two"><label class="fld">分類<select id="eCat"></select></label><label class="fld">子分類<select id="eSub"></select></label></div>'+
+    '<div class="two"><input id="eCatN" maxlength="40" placeholder="新分類名稱" hidden style="margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px"><input id="eSubN" maxlength="40" placeholder="新子分類名稱" hidden style="margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px"></div>'+
+    '<div class="err" id="eErr" role="alert"></div>'+
+    '<div class="row">'+(it?'<button class="btn danger" type="button" id="eDel">刪除</button>':'')+'<button class="btn" type="button" id="eCancel">取消</button><button class="btn pri" type="button" id="eOk">儲存</button></div>',
+  function(){
+    function opt(v,l,sel){return '<option value="'+esc(v)+'"'+(sel?" selected":"")+'>'+esc(l)+'</option>'}
+    function fillCat(sel){
+      var h=opt("","未分類",!sel);S.cats.forEach(function(g){h+=opt(g.name,g.name,g.name===sel)});h+=opt("\u0001new","＋ 新增分類…",false);
+      $("eCat").innerHTML=h;
+    }
+    function fillSub(sel){
+      var c=$("eCat").value,g=c&&c!=="\u0001new"?findCat(c):null;
+      $("eSub").disabled=!(g||c==="\u0001new");
+      var h=opt("","（無）",!sel);if(g)g.subs.forEach(function(n){h+=opt(n,n,n===sel)});if(g||c==="\u0001new")h+=opt("\u0001new","＋ 新增子分類…",false);
+      $("eSub").innerHTML=h;
+      $("eCatN").hidden=c!=="\u0001new";
+      $("eSubN").hidden=$("eSub").value!=="\u0001new";
+    }
+    fillCat(c0);fillSub(s0);
+    $("eCat").onchange=function(){fillSub("");if(!$("eCatN").hidden)$("eCatN").focus()};
+    $("eSub").onchange=function(){$("eSubN").hidden=this.value!=="\u0001new";if(!$("eSubN").hidden)$("eSubN").focus()};
+    $("eCancel").onclick=closeModal;
+    if(it){var armed=false;$("eDel").onclick=function(){
+      if(!armed){armed=true;this.textContent="再按一次確認刪除";return}
+      S.items=S.items.filter(function(x){return x.id!==it.id});markDirty();closeModal();render();toast("已刪除");
+    }}
+    $("eOk").onclick=function(){
+      var text=$("eText").value;if(!text.trim()){$("eErr").textContent="內容不能是空的。";return}
+      var cat=$("eCat").value,sub=$("eSub").value;
+      if(cat==="\u0001new"){cat=$("eCatN").value.trim();if(!cat){$("eErr").textContent="請輸入新分類名稱。";return}}
+      if(sub==="\u0001new"){sub=$("eSubN").value.trim();if(!sub){$("eErr").textContent="請輸入新子分類名稱。";return}}
+      if(!cat)sub="";
+      ensureCat(cat,sub);
+      if(it){it.text=text;it.cat=cat;it.sub=sub;it.ts=Date.now()}
+      else{S.items.unshift({id:uid(),text:text,cat:cat,sub:sub,ts:Date.now()});S.sel=0}
+      markDirty();closeModal();render();toast(it?"已更新":"已新增");
+    };
+    var m=$("mask");
+    m.addEventListener("keydown",function(e){
+      if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("eOk").click()}
+      else if(e.key==="Escape"){closeModal()}
+      else if(e.key==="Enter"&&(e.target.id==="eCatN"||e.target.id==="eSubN")){e.preventDefault();$("eOk").click()}
+    });
+    $("eText").focus();
+  });
+}
+
+/* ---------- 管理分類（新增、改名、刪除、排序） ---------- */
+function moveIn(arr,i,d){var j=i+d;if(j<0||j>=arr.length)return;var t=arr[i];arr[i]=arr[j];arr[j]=t}
+function openCats(){
+  modal('<h2>管理分類</h2><p class="note" style="margin-top:2px">用上下箭頭調整順序；改名會同步更新詞彙；刪除分類不會刪掉詞彙，只是變成未分類。</p><div class="cm" id="cm"></div>'+
+    '<div class="row"><button class="btn pri" type="button" id="cmDone">完成</button></div>',
+  function(){
+    var armed=null;
+    function ib(cls,icon,title,dis,fn){var b=document.createElement("button");b.type="button";b.className="ib "+(cls||"");b.title=title;b.setAttribute("aria-label",title);b.innerHTML=ico(icon,15);b.disabled=!!dis;b.onclick=fn;return b}
+    function nameInput(val,onRename){
+      var i=document.createElement("input");i.value=val;i.maxLength=40;
+      i.onchange=function(){var v=i.value.trim();if(!v||!onRename(v))i.value=val};
+      i.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();i.blur()}};return i;
+    }
+    function delBtn(key,fn){
+      var b=ib("","x","刪除",false,function(){
+        if(armed!==key){armed=key;draw();return}
+        armed=null;fn();markDirty();draw();render();
+      });
+      if(armed===key){b.className="ib armed";b.textContent="確定刪除？"}
+      return b;
+    }
+    function addRow(ph,fn){
+      var d=document.createElement("div");d.className="ln add";
+      var i=document.createElement("input");i.placeholder=ph;i.maxLength=40;
+      var b=document.createElement("button");b.type="button";b.className="btn";b.style.cssText="min-height:32px;padding:4px 12px";b.textContent="加入";
+      function go(){var v=i.value.trim();if(!v)return;if(fn(v)){markDirty();draw();render()}else{toast("名稱重複了")}}
+      b.onclick=go;i.onkeydown=function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();go()}};
+      d.appendChild(i);d.appendChild(b);return d;
+    }
+    function draw(){
+      var host=$("cm");host.textContent="";
+      if(!S.cats.length){var e=document.createElement("div");e.className="empty";e.style.padding="18px 6px";e.textContent="還沒有分類。";host.appendChild(e)}
+      S.cats.forEach(function(g,ci){
+        var box=document.createElement("div");box.className="cat";
+        var l=document.createElement("div");l.className="ln c";
+        l.appendChild(nameInput(g.name,function(v){
+          if(v===g.name)return true;if(findCat(v)){toast("名稱重複了");return false}
+          S.items.forEach(function(it){if(it.cat===g.name)it.cat=v});if(S.cat===g.name)S.cat=v;g.name=v;markDirty();render();return true;
+        }));
+        l.appendChild(ib("","up","上移",ci===0,function(){moveIn(S.cats,ci,-1);markDirty();draw();render()}));
+        l.appendChild(ib("","down","下移",ci===S.cats.length-1,function(){moveIn(S.cats,ci,1);markDirty();draw();render()}));
+        l.appendChild(delBtn("c"+ci,function(){
+          S.items.forEach(function(it){if(it.cat===g.name){it.cat="";it.sub=""}});
+          S.cats.splice(ci,1);
+        }));
+        box.appendChild(l);
+        g.subs.forEach(function(n,si){
+          var r2=document.createElement("div");r2.className="ln s";
+          r2.appendChild(nameInput(n,function(v){
+            if(v===n)return true;if(g.subs.indexOf(v)>=0){toast("名稱重複了");return false}
+            S.items.forEach(function(it){if(it.cat===g.name&&it.sub===n)it.sub=v});if(S.cat===g.name&&S.sub===n)S.sub=v;g.subs[si]=v;markDirty();render();return true;
+          }));
+          r2.appendChild(ib("","up","上移",si===0,function(){moveIn(g.subs,si,-1);markDirty();draw();render()}));
+          r2.appendChild(ib("","down","下移",si===g.subs.length-1,function(){moveIn(g.subs,si,1);markDirty();draw();render()}));
+          r2.appendChild(delBtn("s"+ci+"_"+si,function(){
+            S.items.forEach(function(it){if(it.cat===g.name&&it.sub===n)it.sub=""});
+            g.subs.splice(si,1);
+          }));
+          box.appendChild(r2);
+        });
+        var ar=addRow("新增子分類",function(v){if(g.subs.indexOf(v)>=0)return false;g.subs.push(v);return true});ar.className+=" s";box.appendChild(ar);
+        host.appendChild(box);
+      });
+      var nc=addRow("新增分類",function(v){if(findCat(v))return false;S.cats.push({name:v,subs:[]});return true});nc.style.marginTop="12px";host.appendChild(nc);
+    }
+    draw();$("cmDone").onclick=closeModal;
+  });
+}
+$("btnAdd").onclick=function(){openEdit(null)};
+/* 快速新增：頁面上永遠有一個空白欄，加入後自動清空並準備下一筆 */
+function qaGrow(){var t=$("qaText");t.style.height="auto";t.style.height=Math.min(t.scrollHeight,200)+"px"}
+function qaCommit(keepFocus){
+  var t=$("qaText"),v=t.value;if(!v.trim())return;
+  var ic=S.cat&&S.cat!=="*"?S.cat:"",is=ic?S.sub:"";S.items.unshift({id:uid(),text:v,cat:ic,sub:is,ts:Date.now()});
+  t.value="";qaGrow();S.sel=0;markDirty();render();toast("已新增");
+  if(keepFocus)t.focus();
+}
+$("qaText").addEventListener("input",qaGrow);
+$("qaText").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();qaCommit(true)}
+  else if(e.key==="Escape"){this.value="";qaGrow();this.blur()}
+});
+$("qaText").addEventListener("blur",function(){qaCommit(false)});
+$("qaAdd").onmousedown=function(e){e.preventDefault()};
+$("qaAdd").onclick=function(){qaCommit(true)};
+document.addEventListener("keydown",function(e){if(S.key&&!$("modalHost").firstChild&&e.altKey&&(e.key==="n"||e.key==="N"||e.code==="KeyN")){e.preventDefault();openEdit(null,$("q").value.trim())}});
+
+/* ---------- 儲存（寫回備份檔） ---------- */
+var FT=[{description:"詞庫備份",accept:{"application/json":[".json"]}}];
+function defName(){var d=new Date(),p=function(n){return String(n).padStart(2,"0")};return "phrasebook-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+".json"}
+async function writeHandle(h,text){
+  var perm=await h.queryPermission({mode:"readwrite"});
+  if(perm!=="granted")perm=await h.requestPermission({mode:"readwrite"});
+  if(perm!=="granted")return false;
+  var w=await h.createWritable();await w.write(text);await w.close();return true;
+}
+function download(text,name){
+  var a=document.createElement("a"),u=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}
+async function save(forceNew){
+  if(!S.key)return;
+  var text=JSON.stringify(await encryptItems(S.items,S.cats,S.key,S.salt,S.iter)),done=false;
+  if(S.handle&&!forceNew&&S.handle.createWritable){
+    try{done=await writeHandle(S.handle,text)}catch(e){done=false}
+    if(done){S.dirty=false;updateDirty();toast("已儲存到 "+S.fileName);return}
+  }
+  if(window.showSaveFilePicker){
+    try{
+      var h=await window.showSaveFilePicker({suggestedName:S.fileName||defName(),types:FT});
+      if(await writeHandle(h,text)){S.handle=h;S.fileName=h.name;S.dirty=false;updateDirty();toast("已儲存到 "+h.name);return}
+    }catch(e){if(e&&e.name==="AbortError")return}
+  }
+  var name=S.fileName||defName();
+  download(text,name);S.dirty=false;updateDirty();toast("已下載 "+name);
+}
+$("btnSave").onclick=function(){save(false)};
+
+/* ---------- 上鎖（清除記憶體中的明文與金鑰） ---------- */
+async function lock(auto){
+  if(!S.key)return;
+  var obj=await encryptItems(S.items,S.cats,S.key,S.salt,S.iter);
+  var keep={obj:obj,name:S.fileName||"（尚未儲存的詞庫）",handle:S.handle,locked:true,dirty:S.dirty};
+  S.items=[];S.cats=[];S.key=null;S.view=[];$("qaText").value="";clearTimeout(idleT);
+  $("list").textContent="";$("tagBar").textContent="";$("subBar").textContent="";$("q").value="";$("modalHost").textContent="";
+  show("lock");
+  S.pending=keep;$("fileName").textContent=keep.name;$("pw").value="";$("pwErr").textContent="";
+  $("lockLead").textContent=(auto?"閒置太久，已自動上鎖。":"已上鎖。")+(keep.dirty?"尚有未儲存的修改，解鎖後請記得儲存。":"");
+  step("pw");setTimeout(function(){$("pw").focus()},30);
+}
+$("btnLock").onclick=function(){lock(false)};
+function resetIdle(){
+  clearTimeout(idleT);
+  if(S.key&&S.lockMin>0)idleT=setTimeout(function(){lock(true)},S.lockMin*60000);
+}
+["pointerdown","keydown","touchstart","wheel"].forEach(function(n){document.addEventListener(n,function(){if(S.key)resetIdle()},true)});
+
+/* ---------- 設定 ---------- */
+$("btnSet").onclick=function(){
+  modal('<h2>設定</h2>'+
+    '<label class="fld">閒置自動上鎖<select id="sLock" style="display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px"><option value="1">1 分鐘</option><option value="5">5 分鐘</option><option value="15">15 分鐘</option><option value="0">不自動上鎖</option></select></label>'+
+    '<div class="row"><button class="btn" type="button" id="sAs">另存新檔…</button><button class="btn" type="button" id="sPw">變更密碼</button></div>'+
+    '<div class="row"><button class="btn pri" type="button" id="sClose">完成</button></div>'+
+    '<p class="note">這些設定只在這次開啟時有效，不會存下來。</p>',
+  function(){
+    $("sLock").value=String(S.lockMin);
+    $("sLock").onchange=function(){S.lockMin=Number(this.value);resetIdle()};
+    $("sAs").onclick=function(){closeModal();save(true)};
+    $("sPw").onclick=openPw;
+    $("sClose").onclick=closeModal;
+  });
+};
+function openPw(){
+  modal('<h2>變更密碼</h2>'+
+    '<label class="fld">新密碼（至少 4 個字元）<input id="cp1" type="password" autocomplete="new-password" spellcheck="false"></label>'+
+    '<label class="fld">再輸入一次<input id="cp2" type="password" autocomplete="new-password" spellcheck="false"></label>'+
+    '<p class="note">變更後請按「儲存」，舊備份檔仍然需要舊密碼才能開啟。<br><span id="weak2" style="color:var(--warn)"></span></p>'+
+    '<div class="err" id="cErr" role="alert"></div>'+
+    '<div class="row"><button class="btn" type="button" id="cCancel">取消</button><button class="btn pri" type="button" id="cOk">變更</button></div>',
+  function(){
+    $("cCancel").onclick=closeModal;
+    $("cOk").onclick=async function(){
+      var a=$("cp1").value,b=$("cp2").value;
+      if(a.length<MINPW){$("cErr").textContent="密碼至少要 "+MINPW+" 個字元。";return}
+      if(a!==b){$("cErr").textContent="兩次輸入的密碼不一樣。";return}
+      $("cErr").textContent="處理中…";
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      S.key=await deriveKey(a,salt,ITER);S.salt=salt;S.iter=ITER;markDirty();closeModal();toast("密碼已更新，請按「儲存」");
+    };
+    $("cp1").addEventListener("input",function(){$("weak2").textContent=weakMsg(this.value)});
+    $("cp1").focus();
+  });
+}
+
+/* ---------- 快捷鍵 ---------- */
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("modalHost").firstChild){closeModal();return}
+  if(!S.key)return;
+  if((e.ctrlKey||e.metaKey)&&(e.key==="s"||e.key==="S")){e.preventDefault();save(false);return}
+  if((e.ctrlKey||e.metaKey)&&(e.key==="k"||e.key==="K")){e.preventDefault();$("q").focus();$("q").select();return}
+  var tg=e.target&&e.target.tagName;
+  if(e.key==="/"&&tg!=="INPUT"&&tg!=="TEXTAREA"&&!$("modalHost").firstChild){e.preventDefault();$("q").focus();$("q").select()}
+});
+
+})();
+</script>
+<script>
+/* 離線快取：線上一律取最新版，沒網路時用上次留下的那份。
+   出問題時開 ?sw=off 解除。 */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  try{
+    if(new URLSearchParams(location.search).get("sw")==="off"){
+      navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});
+      if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
+      return;
+    }
+  }catch(e){}
+  if(location.protocol!=="https:")return;
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
+})();
+</script>
+</body>
+</html>

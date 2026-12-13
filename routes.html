@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://*.googleapis.com https://*.firebaseio.com https://www.gstatic.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>hthsieh Routes</title>
@@ -148,6 +148,8 @@ try{var r=localStorage.getItem("travel-spots-v1-theme");th=r===null?D:(JSON.pars
 var st=document.documentElement.style;Object.keys(th).forEach(function(k){if(k!=="--hit")st.setProperty(k,th[k])});
 if(th["--blue2"])st.setProperty("--dayg2",th["--blue2"]);
 if(th["--blue"]&&!th["--on-blue"]){var n=parseInt(th["--blue"].slice(1),16),l=(0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255;st.setProperty("--on-blue",l>0.55?"#0D2626":"#fff")}})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#5a8dbd">
 </head>
 <body>
 <div class="wrap">
@@ -414,6 +416,24 @@ function initCloud(){
 }
 window.addEventListener("cloud-ready",initCloud);
 if(window.cloud)initCloud();
+})();
+</script>
+<script>
+/* 離線快取：線上一律取最新版，沒網路時用上次留下的那份。
+   出問題時開 ?sw=off 解除。 */
+(function(){
+  if(!("serviceWorker" in navigator))return;
+  try{
+    if(new URLSearchParams(location.search).get("sw")==="off"){
+      navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});
+      if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});
+      return;
+    }
+  }catch(e){}
+  if(location.protocol!=="https:")return;
+  addEventListener("load",function(){
+    navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(function(){});
+  });
 })();
 </script>
 </body>
