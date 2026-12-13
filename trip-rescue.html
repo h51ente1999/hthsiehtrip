@@ -72,7 +72,26 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;ov
   </div>
 
   <div class="card">
-    <h2>三、放回 trip 頁</h2>
+    <h2>三、檢查雲端、找回原本那一格</h2>
+    <p class="small">要用<b>你自己的 Google 帳號</b>登入才讀得到你的行程。這一區只會做一個寫入動作，就是你按下去的那顆「移出已刪除清單」。</p>
+    <div class="row"><button class="pri" id="login" type="button">用 Google 登入</button><button id="logout" type="button" hidden>登出</button></div>
+    <p class="small" id="who"></p>
+    <div id="cloudList"></div>
+    <div class="msg" id="cMsg"></div>
+  </div>
+
+  <div class="card" id="reidCard" hidden>
+    <h2>把救回來的行程改掛回原本的編號</h2>
+    <p class="small">雲端那份也被刪掉時才需要這個。它會把這台裝置上某個行程的編號換成原本的編號，下次同步就長回原本那一格，舊的分享連結也能繼續用。只改這台裝置，不會動到雲端。<b>先確定那個編號已經不在「已刪除」清單裡</b>，否則一同步又會被清掉。</p>
+    <p class="small">要搬的行程<br><select id="reFrom" style="width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px"></select></p>
+    <p class="small">改成這個編號<br><input type="text" id="reTo" placeholder="原本的行程編號"></p>
+    <p class="small">分享 ID（選填，要沿用舊連結就填）<br><input type="text" id="reSid" placeholder="留空就不動"></p>
+    <div class="row"><button class="pri" id="reGo" type="button">改掛</button><button id="reScan" type="button">重新讀取清單</button></div>
+    <div class="msg" id="rMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>四、放回 trip 頁</h2>
     <ol class="small">
       <li>打開 trip 頁，先<b>新增一個空白行程</b>（還原會覆蓋目前這個行程的內容）。</li>
       <li>右上角設定 → 資料備份 → <b>還原備份</b>，選剛剛下載的檔案。</li>
@@ -193,11 +212,104 @@ $("load").onclick=async function(){
   });
   msg("sMsg",(got.length?"讀到 "+got.length+" 份。":"")+(bad.length?" 失敗："+bad.join("；"):""),bad.length?"e":"k");
 };
+
+/* ---------- 三、雲端檢查 ---------- */
+function reScan(){
+  var idx=null;try{idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){}
+  var sel=$("reFrom");
+  if(!idx||!idx.list||!idx.list.length){sel.innerHTML='<option value="">（這台裝置沒有行程）</option>';return}
+  sel.innerHTML=idx.list.map(function(e){
+    var d=null;try{d=JSON.parse(localStorage.getItem(KEY+"-t-"+e.id))}catch(x){}
+    return '<option value="'+esc(e.id)+'">'+esc((e.name||(d&&d.title)||"（未命名）"))+'　['+esc(e.id)+']　'+((d&&d.spots||[]).length)+' 個景點</option>';
+  }).join("");
+}
+$("reScan").onclick=reScan;
+$("reGo").onclick=function(){
+  var from=$("reFrom").value,to=$("reTo").value.trim(),sidv=$("reSid").value.trim();
+  if(!from){msg("rMsg","沒有可以搬的行程。","e");return}
+  if(!/^[A-Za-z0-9_-]{1,40}$/.test(to)){msg("rMsg","編號格式不對。","e");return}
+  if(to===from){msg("rMsg","新舊編號一樣，不用改。","e");return}
+  if(sidv&&!/^[A-Za-z0-9_-]{16,64}$/.test(sidv)){msg("rMsg","分享 ID 格式不對。","e");return}
+  var idx=null;try{idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){}
+  if(!idx||!idx.list){msg("rMsg","讀不到這台裝置的行程索引。","e");return}
+  if(idx.list.some(function(e){return e.id===to})){msg("rMsg","這台裝置上已經有一個行程用這個編號了，先把它處理掉再來。","e");return}
+  var ent=idx.list.filter(function(e){return e.id===from})[0];
+  if(!ent){msg("rMsg","找不到那個行程。","e");return}
+  var body=localStorage.getItem(KEY+"-t-"+from);
+  if(!body){msg("rMsg","那個行程沒有內容，不搬。","e");return}
+  if(!confirm("把「"+(ent.name||from)+"」的編號從\n"+from+"\n改成\n"+to+"\n\n下次打開 trip 頁同步時，它會以這個編號上傳。確定嗎？"))return;
+  try{
+    localStorage.setItem(KEY+"-t-"+to,body);localStorage.removeItem(KEY+"-t-"+from);
+    var h=localStorage.getItem(KEY+"-hist-"+from);
+    if(h){localStorage.setItem(KEY+"-hist-"+to,h);localStorage.removeItem(KEY+"-hist-"+from)}
+    ent.id=to;ent.ts=0;ent.dirty=true;ent.ver=(ent.ver||0)+1;
+    if(sidv){ent.shareId=sidv;ent.shareFull=true}
+    if(idx.cur===from)idx.cur=to;
+    localStorage.setItem(KEY+"-idx",JSON.stringify(idx));
+  }catch(e){msg("rMsg","改不了（"+(e.message||e)+"）。","e");return}
+  reScan();
+  msg("rMsg","改好了。回到 trip 頁重新整理，登入後它會用新編號上傳；如果雲端還留著同編號的舊資料，會跳出視窗問你要用哪一邊。","k");
+};
+reScan();
+
+var ME=null;
+function drawCloud(trips,del){
+  var h="";
+  h+='<p class="small" style="margin-top:14px"><b>雲端現有的行程（'+trips.length+'）</b></p>';
+  h+=trips.length?trips.map(function(t){
+    return '<div class="it"><span class="m"><b>'+esc(t.title||"（未命名行程）")+'</b>'+
+      '<span class="d">編號 '+esc(t.id)+(t.shareId?'<br>分享 '+esc(t.shareId)+(t.shareAlive===false?'（公開副本已不在）':''):'')+
+      (t.updatedAt?'<br>更新 '+esc(new Date(t.updatedAt).toLocaleString("zh-TW")):'')+'</span></span>'+
+      (del.indexOf(t.id)>=0?'<span class="tag">被標成已刪除</span>':'')+'</div>';
+  }).join(""):'<div class="empty">雲端這個帳號底下沒有任何行程。</div>';
+  h+='<p class="small" style="margin-top:16px"><b>「已刪除」清單（'+del.length+'）</b><br>只要編號還在這張清單上，每台裝置同步時都會把它清掉，所以原本那一格永遠不會回來。</p>';
+  h+=del.length?del.map(function(id,n){
+    var t=trips.filter(function(x){return x.id===id})[0];
+    return '<div class="it"><span class="m"><b>'+esc(id)+'</b><span class="d">'+
+      (t?'雲端資料還在（'+esc(t.title||"未命名")+'），移出清單就會自己回來':'雲端資料已經沒了，移出清單後再用下面的「改掛」把救回來的那份接上去')+
+      '</span></span><button class="sm pri" data-u="'+esc(id)+'" type="button">移出已刪除清單</button></div>';
+  }).join(""):'<div class="empty">清單是空的。</div>';
+  $("cloudList").innerHTML=h;
+  [].forEach.call($("cloudList").querySelectorAll("[data-u]"),function(b){
+    b.onclick=async function(){
+      var id=b.dataset.u;
+      if(!confirm("把「"+id+"」從已刪除清單移出？\n\n這是這一頁唯一會寫入雲端的動作。"))return;
+      b.disabled=true;msg("cMsg","處理中…");
+      try{await window.cloud.undelete(ME.uid,id);await refreshCloud();msg("cMsg","「"+id+"」已經移出清單。回到 trip 頁重新整理，登入後看看那一格有沒有回來。","k")}
+      catch(e){b.disabled=false;msg("cMsg","失敗："+((e&&e.code)||(e&&e.message)||"未知"),"e")}
+    };
+  });
+  $("reidCard").hidden=false;
+}
+async function refreshCloud(){
+  if(!ME)return;
+  msg("cMsg","讀取中…");
+  try{
+    var trips=await window.cloud.listTrips(ME.uid);
+    var del=await window.cloud.getDeleted(ME.uid);
+    for(var i=0;i<trips.length;i++){
+      if(trips[i].shareId){try{trips[i].shareAlive=await window.cloud.shareAlive(trips[i].shareId)}catch(e){}}
+    }
+    drawCloud(trips,del);msg("cMsg","");
+  }catch(e){msg("cMsg","讀取失敗："+((e&&e.code)||(e&&e.message)||"未知"),"e")}
+}
+$("login").onclick=async function(){
+  if(!window.cloud||!window.cloud.signIn){msg("cMsg","還在連線到雲端，等一下再按。","e");return}
+  try{await window.cloud.signIn()}catch(e){msg("cMsg","登入失敗："+((e&&e.code)||(e&&e.message)||"未知"),"e")}
+};
+$("logout").onclick=function(){if(window.cloud&&window.cloud.signOut)window.cloud.signOut()};
+window.onAuthChanged=function(u){
+  ME=u;
+  $("login").hidden=!!u;$("logout").hidden=!u;
+  $("who").textContent=u?("已登入："+(u.email||u.displayName||u.uid)+"　uid："+u.uid):"";
+  if(u)refreshCloud();else{$("cloudList").innerHTML="";msg("cMsg","")}
+};
 </script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
-import { initializeFirestore, doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
+import { initializeFirestore, doc, getDoc, getDocs, setDoc, collection, arrayRemove } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 try{
   const app = initializeApp({
     apiKey: "AIzaSyDOyFkCSTcjRmeodaS-O3w-WKkWfsaJ3ls",
@@ -208,14 +320,31 @@ try{
     appId: "1:537319375553:web:4fabfc4ee2259776048a40"
   });
   const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  const auth = getAuth(app);
   window.cloud = {
     async getShare(sid){
       const t = await getDoc(doc(db,"shares",sid));
       if(!t.exists()) return null;
       const qs = await getDocs(collection(db,"shares",sid,"spots"));
       return { trip: t.data(), spots: qs.docs.map(d=>({ ...d.data(), id: d.id })) };
+    },
+    async shareAlive(sid){ return (await getDoc(doc(db,"shares",sid))).exists(); },
+    signIn(){ return signInWithPopup(auth, new GoogleAuthProvider()); },
+    signOut(){ return signOut(auth); },
+    async listTrips(uid){
+      const qs = await getDocs(collection(db,"users",uid,"trips"));
+      return qs.docs.map(d=>({ id:d.id, title:(d.data()||{}).title||"", shareId:(d.data()||{}).shareId||"", updatedAt:(d.data()||{}).updatedAt||0 }));
+    },
+    async getDeleted(uid){
+      const m = await getDoc(doc(db,"users",uid,"meta","main"));
+      const a = m.exists() ? m.data().deleted : null;
+      return Array.isArray(a) ? a : [];
+    },
+    async undelete(uid,id){
+      await setDoc(doc(db,"users",uid,"meta","main"), { deleted: arrayRemove(id) }, { merge: true });
     }
   };
+  onAuthStateChanged(auth, (u)=>{ if(window.onAuthChanged) window.onAuthChanged(u); });
 }catch(e){ console.error("Firebase init failed", e); }
 </script>
 </body>
