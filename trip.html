@@ -1305,7 +1305,7 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
 <div class="topgrid"><section class="panel brandblk"><a href="index.html" title="回主頁" aria-label="回主頁" style="text-decoration:none;display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--on-blue,#fff) 22%,transparent);color:var(--on-blue,#fff)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><span class="brandname"><b>hthsieh</b> Trip</span><span class="tools"><button type="button" id="splitBtn" class="ib" title="分帳（代墊款項）" aria-label="分帳（代墊款項）"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 19 6.5 6.2 10.6 19M3.9 14.4h5.2M13.4 19l4.1-12.8 4.1 12.8M14.9 14.4h5.2"/></svg></button><button type="button" id="fxBtn" class="ib" hidden title="匯率" aria-label="匯率計算機"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg></button><button type="button" class="gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-label="顏色設定" title="設定"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></span></section><section class="panel topcard"><div class="tripbar"><div class="titlewrap"><input class="title" id="title" type="text" placeholder="旅程名稱" aria-label="旅程名稱"><button type="button" id="tripOpen" class="chevbtn" aria-label="切換行程" aria-haspopup="dialog" title="切換行程"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><select id="tripSel" aria-label="切換行程" title="切換行程"></select></div><span class="cdbox" id="cd" hidden></span><button type="button" id="tripNew" class="ib" title="新行程" aria-label="新行程">＋</button><button type="button" id="tripDup" class="ib" title="複製這個行程" aria-label="複製這個行程"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(.5 .5)"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g></svg></button><button type="button" id="tripDel" class="ib" title="刪除這個行程" aria-label="刪除這個行程"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg></button><button type="button" id="tripShare" class="ib" hidden title="分享：建立唯讀連結並打開分享頁" aria-label="分享頁"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button><div class="setback" id="setBack" hidden></div>
 <div id="spotBack" hidden></div>
 <div class="settings spotm" id="spotModal" hidden role="dialog" aria-modal="true" aria-label="景點資料"><div class="shead"><h2 id="spotTitle"></h2><span id="spotBtns"></span><button type="button" class="sx" id="spotX" aria-label="關閉">✕</button></div><div class="spotmap"><div id="spotMapBox" class="mapbox"></div><div class="mapst" id="spotMapSt"></div><button type="button" class="mapfill" id="spotLocate" hidden>查詢位置</button></div><div class="d" id="spotEd"></div></div>
-<div class="settings" id="settings" hidden role="dialog" aria-modal="true" aria-label="設定"><div class="shead"><h2>設定</h2><button type="button" class="sx" id="sx" aria-label="關閉設定"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2 style="font-size:1rem">顏色</h2><div class="presets" id="presets" role="group" aria-label="預設配色"></div><div id="helperBox" style="margin:14px 0 4px"><h2 style="font-size:1rem">連結助手（選用）</h2><p class="hint" style="margin:4px 0 8px">貼上你的 Cloudflare Worker 網址後，可展開 Google 地圖與 Naver 的短網址並讀出店名。只存在這台裝置。</p><input type="url" id="helperUrl" placeholder="https://trip-helper.xxx.workers.dev" autocomplete="off" aria-label="連結助手網址" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#ccd);font:inherit;font-size:16px;background:var(--bg);color:var(--ink)"></div><div style="margin:14px 0 4px"><h2 style="font-size:1rem">大眾運輸</h2><label style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.95rem;cursor:pointer"><input type="checkbox" id="noBus" style="width:18px;height:18px;flex:none"><span>查詢時不搭公車，只找地鐵、火車、輕軌</span></label><p class="hint" style="margin:6px 0 0">如果整段路只有公車到得了，還是會給公車路線，並在報告上註明。</p></div><div class="bk" id="syncBox" hidden><h2 style="display:flex;align-items:center;gap:8px">雲端同步<span id="syncBadge" class="syncbadge" hidden></span></h2><p id="syncInfo">登入後，行程會自動同步到你的其他裝置。</p><div class="row"><button type="button" id="syncIn">登入</button><button type="button" id="syncOut" hidden>登出</button><button type="button" id="acctDel" hidden title="永久刪除雲端上的所有行程、分享連結與登入帳號">刪除帳號</button><button type="button" id="shareStop" hidden title="停止後，已發出的連結會失效">停止分享</button></div></div><div class="bk"><h2>資料備份</h2><p>備份包含景點、行程、圖片和顏色設定，可以用來搬到新網址或新裝置。</p><div class="row"><button type="button" id="bkSave">備份</button><button type="button" id="bkLoad">還原</button><button type="button" id="bkRec" hidden title="同步時被雲端版本覆蓋掉的內容">找回被覆蓋的版本</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><textarea id="bkText" hidden readonly rows="4" aria-label="備份內容"></textarea><div id="bkRecBox" hidden></div><p id="bkMsg" role="status"></p></div></div>
+<div class="settings" id="settings" hidden role="dialog" aria-modal="true" aria-label="設定"><div class="shead"><h2>設定</h2><button type="button" class="sx" id="sx" aria-label="關閉設定"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2 style="font-size:1rem">顏色</h2><div class="presets" id="presets" role="group" aria-label="預設配色"></div><div id="helperBox" style="margin:14px 0 4px"><h2 style="font-size:1rem">連結助手（選用）</h2><p class="hint" style="margin:4px 0 8px">貼上你的 Cloudflare Worker 網址後，可展開 Google 地圖與 Naver 的短網址並讀出店名。只存在這台裝置。</p><input type="url" id="helperUrl" placeholder="https://trip-helper.xxx.workers.dev" autocomplete="off" aria-label="連結助手網址" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#ccd);font:inherit;font-size:16px;background:var(--bg);color:var(--ink)"></div><div style="margin:14px 0 4px"><h2 style="font-size:1rem">大眾運輸</h2><label style="display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.95rem;cursor:pointer"><input type="checkbox" id="noBus" style="width:18px;height:18px;flex:none"><span>查詢時不搭公車，只找地鐵、火車、輕軌</span></label><p class="hint" style="margin:6px 0 0">如果整段路只有公車到得了，還是會給公車路線，並在報告上註明。</p></div><div class="bk" id="syncBox" hidden><h2 style="display:flex;align-items:center;gap:8px">雲端同步<span id="syncBadge" class="syncbadge" hidden></span></h2><p id="syncInfo">登入後，行程會自動同步到你的其他裝置。</p><div class="row"><button type="button" id="syncIn">登入</button><button type="button" id="syncOut" hidden>登出</button><button type="button" id="acctDel" hidden title="永久刪除雲端上的所有行程、分享連結與登入帳號">刪除帳號</button><button type="button" id="shareStop" hidden title="停止後，已發出的連結會失效">停止分享</button></div></div><div class="bk"><h2>資料備份</h2><p>備份包含景點、行程、圖片和顏色設定，可以用來搬到新網址或新裝置。</p><div class="row"><button type="button" id="bkSave">備份</button><button type="button" id="bkLoad">還原</button><button type="button" id="bkRec" hidden title="同步時被雲端版本覆蓋掉的內容">找回被覆蓋的版本</button><button type="button" id="bkTrash" hidden title="刪掉的行程會在這裡保留 30 天">回收桶</button></div><input type="file" id="bkFile" accept=".json,application/json" hidden><textarea id="bkText" hidden readonly rows="4" aria-label="備份內容"></textarea><div id="bkRecBox" hidden></div><div id="bkTrashBox" hidden></div><p id="bkMsg" role="status"></p></div></div>
 
 </div></section></div>
 
@@ -2634,8 +2634,8 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
   }
   function toggleSettings(open){
     var p=$("settings");if(open===undefined)open=p.hidden;
-    if(open){buildSettings();try{refreshBakRec()}catch(_){}}
-    else{var rb=$("bkRecBox");if(rb)rb.hidden=true}
+    if(open){buildSettings();try{refreshBakRec()}catch(_){}try{trashPurgeLocal(false);refreshTrash()}catch(_){}}
+    else{var rb=$("bkRecBox");if(rb)rb.hidden=true;var tb=$("bkTrashBox");if(tb)tb.hidden=true}
     p.hidden=!open;$("setBack").hidden=!open;document.body.style.overflow=open?"hidden":"";$("gear").setAttribute("aria-expanded",String(open));
   }
   $("gear").onclick=function(){toggleSettings()};
@@ -2711,6 +2711,78 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
     var box=$("bkRecBox");
     if(!box.hidden){box.hidden=true;return}
     drawBakRec();
+  };
+  function refreshTrash(){
+    var b=$("bkTrash");if(!b)return;
+    var n=0;try{n=trashList().length}catch(_){}
+    b.hidden=!n;b.textContent=n>1?("回收桶（"+n+"）"):"回收桶";
+    if(!n){$("bkTrashBox").hidden=true;$("bkTrashBox").innerHTML=""}
+    else if(!$("bkTrashBox").hidden)drawTrash();
+  }
+  function trashLeft(at){
+    var d=Math.ceil((at+TRASH_MS-Date.now())/864e5),t=d<=0?"今天就會清掉":(d<=1?"剩不到 1 天":"剩 "+d+" 天");
+    return d<=7?'<b style="color:var(--warn,#c0392b)">'+t+'</b>':t;
+  }
+  function drawTrash(){
+    var box=$("bkTrashBox"),ls=[];
+    try{ls=trashList()}catch(_){}
+    if(!ls.length){box.hidden=true;box.innerHTML="";bmsg("回收桶是空的。");return}
+    box.hidden=false;
+    box.innerHTML='<p class="hint" style="margin:8px 0 4px">刪掉的行程會整份留在這裡 '+TRASH_DAYS+' 天：景點、每天的安排、航班、住宿和編輯紀錄都在。還原會把它放回行程清單，原本的分享連結也會一起接回去。</p>'+
+      ls.map(function(o,i){
+        return '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line,#ccd)">'+
+          '<span style="flex:1;min-width:150px"><b>'+esc(o.name||"（未命名行程）")+'</b><br>'+
+          '<span class="hint">'+o.n+' 個景點・'+o.days+' 天・行程裡 '+o.items+' 項'+(o.shareId?'・有分享連結':'')+
+          '<br>'+(o.at?new Date(o.at).toLocaleString("zh-TW")+' 刪除・':'')+trashLeft(o.at)+
+          (o.cloud&&!o.here?'・在雲端':'')+'</span></span>'+
+          '<button type="button" data-tr="'+i+'">還原</button>'+
+          '<button type="button" data-trb="'+i+'">下載備份</button>'+
+          '<button type="button" data-trd="'+i+'">永久刪除</button></div>';
+      }).join("");
+    [].forEach.call(box.querySelectorAll("[data-tr]"),function(btn){
+      btn.onclick=function(){
+        var o=ls[+btn.dataset.tr];
+        askConfirm("還原「"+(o.name||"未命名行程")+"」？","會變成一個獨立的行程放回清單，不會影響你現在看的這個。"+(o.shareId?"\n原本的分享連結也會重新接上，舊網址可以繼續用。":""),"還原",false,function(){
+          btn.disabled=true;btn.textContent="還原中…";
+          trashRestore(o.id).then(function(r){
+            refreshTrash();drawTrash();
+            if(r)bmsg("已還原「"+(r.name||"未命名行程")+"」（"+r.n+" 個景點、"+r.days+" 天）"+(r.share?"，分享連結同步後就會恢復。":"。"));
+            else bmsg("還原失敗，這份快照可能壞掉了。可以先按「下載備份」留一份再試。");
+          });
+        });
+      };
+    });
+    [].forEach.call(box.querySelectorAll("[data-trb]"),function(btn){
+      btn.onclick=function(){
+        var o=ls[+btn.dataset.trb];
+        btn.disabled=true;
+        trashFetch(o.id).then(function(rec){
+          btn.disabled=false;
+          if(!rec){bmsg("讀不到這份快照。");return}
+          var d;try{d=JSON.parse(rec.json)}catch(_){bmsg("這份快照壞掉了。");return}
+          var json=JSON.stringify({app:"travel-spots",version:1,exportedAt:new Date().toISOString(),data:d,theme:theme});
+          var nm="回收桶-"+((o.name||"未命名行程").replace(/[\\/:*?"<>|]/g,"_"))+".json";
+          try{
+            var a=document.createElement("a"),u=URL.createObjectURL(new Blob([json],{type:"application/json"}));
+            a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+            bmsg("已下載 "+nm);
+          }catch(_){showBk(json)}
+        });
+      };
+    });
+    [].forEach.call(box.querySelectorAll("[data-trd]"),function(btn){
+      btn.onclick=function(){
+        var o=ls[+btn.dataset.trd];
+        askConfirm("永久刪除「"+(o.name||"未命名行程")+"」？","這次是真的刪掉，救不回來了。建議先按「下載備份」留一份。","永久刪除",true,function(){
+          trashForget(o.id).then(function(){refreshTrash();drawTrash()});
+        });
+      };
+    });
+  }
+  $("bkTrash").onclick=function(){
+    var box=$("bkTrashBox");
+    if(!box.hidden){box.hidden=true;return}
+    drawTrash();
   };
   $("bkSave").onclick=async function(){
     var json=JSON.stringify({app:"travel-spots",version:1,exportedAt:new Date().toISOString(),data:s,theme:theme});
@@ -4230,11 +4302,13 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
   };
   $("tripDel").onclick=function(){
     var e=ent(IDX.cur);if(!e)return;
-    askConfirm("刪除「"+(s.title||"這個行程")+"」？",(cloudUser?"雲端上的這份行程也會一併刪除，分享連結會失效。\n":"")+"此動作無法復原。","刪除",true,function(){
+    askConfirm("刪除「"+(s.title||"這個行程")+"」？",(cloudUser?"雲端上的這份行程也會一併刪除，分享連結會先失效。\n":"")+"會先放進回收桶保留 "+TRASH_DAYS+" 天，期間可以在設定 → 資料備份 → 回收桶 整份救回來（含原本的分享連結）。","刪除",true,function(){
       var e2=ent(e.id);if(!e2)return;
+      try{trashSave(e2.id)}catch(_){}
       if(e2.ts||e2.shareId){IDX.pendingDel=(IDX.pendingDel||[]).concat([{id:e2.id,sid:e2.shareId||""}])}
       removeLocalTrip(e2.id);
       flushPendingDel();
+      try{refreshTrash()}catch(_){}
     });
   };
 
@@ -4308,6 +4382,108 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
       }
     }catch(_){}
     return out.sort(function(x,y){return y.at-x.at});
+  }
+  /* 回收桶：刪掉的行程先留一份完整快照（景點、每天安排、航班、住宿、編輯紀錄），
+     30 天後才真的消失。存在這台裝置，登入時同步一份到雲端，換裝置也救得回來。 */
+  var TRASH_DAYS=30,TRASH_MS=TRASH_DAYS*864e5,trashCloud=[];
+  function trashKey(id){return KEY+"-trash-"+id}
+  function trashLocal(){
+    var out=[],i,k,v;
+    try{
+      for(i=0;i<localStorage.length;i++){
+        k=localStorage.key(i);if(!k||k.indexOf(KEY+"-trash-")!==0)continue;
+        try{v=JSON.parse(localStorage.getItem(k))}catch(_){continue}
+        if(v&&typeof v.json==="string")out.push(v);
+      }
+    }catch(_){}
+    return out;
+  }
+  function trashPurgeLocal(force){
+    var now=Date.now(),ls=trashLocal().sort(function(a,b){return (a.at||0)-(b.at||0)}),i;
+    for(i=0;i<ls.length;i++){
+      if(now-(ls[i].at||0)>TRASH_MS){try{localStorage.removeItem(trashKey(ls[i].id))}catch(_){}}
+    }
+    /* 空間不夠時再從最舊的開始讓位 */
+    if(force){var rest=trashLocal().sort(function(a,b){return (a.at||0)-(b.at||0)});if(rest.length)try{localStorage.removeItem(trashKey(rest[0].id))}catch(_){}}
+  }
+  function trashRec(id){
+    var d=tripData(id);if(!d)return null;
+    var e=ent(id),items=0;(d.days||[]).forEach(function(x){items+=(x||[]).length});
+    var rec={id:id,name:(e&&e.name)||d.title||"",at:Date.now(),n:(d.spots||[]).length,days:(d.days||[]).length,
+             items:items,shareId:(e&&e.shareId)||"",created:(e&&e.created)||0,json:JSON.stringify(d)};
+    var h="";try{h=histPack(id)}catch(_){}
+    if(h&&h!=="[]"&&rec.json.length+h.length<700000)rec.hist=h;
+    return rec;
+  }
+  function trashSave(id){
+    var rec=trashRec(id);if(!rec)return null;
+    trashPurgeLocal(false);
+    try{localStorage.setItem(trashKey(id),JSON.stringify(rec))}
+    catch(_){trashPurgeLocal(true);try{localStorage.setItem(trashKey(id),JSON.stringify(rec))}catch(__){}}
+    if(cloudUser&&cloudApi&&cloudApi.trashPut){try{cloudApi.trashPut(cloudUser.uid,id,rec).catch(function(){})}catch(__){}}
+    return rec;
+  }
+  function trashList(){
+    var map={},out=[];
+    trashLocal().forEach(function(r){map[r.id]={id:r.id,name:r.name||"",at:r.at||0,n:r.n||0,days:r.days||0,items:r.items||0,shareId:r.shareId||"",here:true}});
+    trashCloud.forEach(function(r){
+      if(map[r.id]){map[r.id].cloud=true;return}
+      map[r.id]={id:r.id,name:r.name||"",at:r.at||0,n:r.n||0,days:r.days||0,items:r.items||0,shareId:r.shareId||"",cloud:true};
+    });
+    Object.keys(map).forEach(function(k){if(Date.now()-(map[k].at||0)<=TRASH_MS)out.push(map[k])});
+    return out.sort(function(a,b){return b.at-a.at});
+  }
+  async function trashSync(){
+    trashCloud=[];
+    if(!cloudUser||!cloudApi||!cloudApi.trashList)return;
+    var ls=[];
+    try{ls=await cloudApi.trashList(cloudUser.uid)}catch(_){return}
+    var now=Date.now(),keep=[];
+    for(var i=0;i<ls.length;i++){
+      if(now-(ls[i].at||0)>TRASH_MS){try{await cloudApi.trashDrop(cloudUser.uid,ls[i].id)}catch(_){}}
+      else keep.push(ls[i]);
+    }
+    trashCloud=keep;
+    /* 這台裝置自己刪的，雲端還沒有的話補上去 */
+    var have={};keep.forEach(function(r){have[r.id]=1});
+    trashLocal().forEach(function(r){
+      if(have[r.id]||now-(r.at||0)>TRASH_MS)return;
+      try{cloudApi.trashPut(cloudUser.uid,r.id,r).catch(function(){})}catch(_){}
+    });
+  }
+  async function trashFetch(id){
+    var rec=null;
+    try{var lv=localStorage.getItem(trashKey(id));if(lv)rec=JSON.parse(lv)}catch(_){}
+    if((!rec||typeof rec.json!=="string")&&cloudUser&&cloudApi&&cloudApi.trashGet){
+      try{rec=await cloudApi.trashGet(cloudUser.uid,id)}catch(_){rec=null}
+    }
+    return (rec&&typeof rec.json==="string")?rec:null;
+  }
+  async function trashRestore(id){
+    var rec=await trashFetch(id);if(!rec)return null;
+    var data;try{data=normTrip(cleanData(JSON.parse(rec.json)))}catch(_){return null}
+    /* 先把它從「已刪除清單」移出來，不然下次同步又會被刪掉 */
+    if(cloudUser&&cloudApi&&cloudApi.undelete){try{await cloudApi.undelete(cloudUser.uid,id)}catch(_){}}
+    if(IDX.pendingDel)IDX.pendingDel=IDX.pendingDel.filter(function(x){return x.id!==id});
+    var e=ent(id);
+    if(!e){e={id:id,name:"",created:rec.created||rec.at||Date.now(),ts:0,dirty:false,ver:0,shareId:""};IDX.list.push(e)}
+    e.name=data.title||"";e.ts=0;e.dirty=true;e.ver=(e.ver||0)+1;
+    e.shareId=(typeof rec.shareId==="string"&&/^[A-Za-z0-9_-]{10,64}$/.test(rec.shareId))?rec.shareId:"";
+    e.shareFull=true;
+    try{localStorage.setItem(tkey(id),JSON.stringify(data))}catch(_){}
+    if(rec.hist){try{localStorage.removeItem(histKey(id));histMergeRemote(id,rec.hist)}catch(_){}}
+    delete pushedMap[id];
+    try{localStorage.removeItem(trashKey(id))}catch(_){}
+    trashCloud=trashCloud.filter(function(x){return x.id!==id});
+    if(cloudUser&&cloudApi&&cloudApi.trashDrop){try{cloudApi.trashDrop(cloudUser.uid,id).catch(function(){})}catch(_){}}
+    IDX.cur=id;persistIdx();loadCur();
+    if(cloudUser)schedulePush(id);
+    return {name:e.name,share:e.shareId,n:(data.spots||[]).length,days:(data.days||[]).length};
+  }
+  async function trashForget(id){
+    try{localStorage.removeItem(trashKey(id))}catch(_){}
+    trashCloud=trashCloud.filter(function(x){return x.id!==id});
+    if(cloudUser&&cloudApi&&cloudApi.trashDrop){try{await cloudApi.trashDrop(cloudUser.uid,id)}catch(_){}}
   }
   function applyRemoteTrip(id,remote){
     applyingRemote=true;
@@ -4404,6 +4580,7 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
       }
       drawTripSel();updateShareUI();refreshBadge();
       try{refreshBakRec()}catch(_){}
+      try{await trashSync();refreshTrash()}catch(_){}
       if(overwritten.length)say("已用雲端的版本更新「"+overwritten.join("」「")+"」。這台裝置原本還沒上傳的內容留了一份，在設定 → 資料備份。");
       stopListen();
       unsubs.push(cloudApi.listenTrips(u,onTripChanges));
@@ -6366,7 +6543,7 @@ b.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, reauthenticateWithPopup, deleteUser } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js";
-import { initializeFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, onSnapshot, arrayUnion, query, where } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+import { initializeFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, onSnapshot, arrayUnion, arrayRemove, query, where } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDOyFkCSTcjRmeodaS-O3w-WKkWfsaJ3ls",
@@ -6386,6 +6563,8 @@ try {
   const tripRef = (uid, id) => doc(db, "users", uid, "trips", id);
   const tSpots = (uid, id) => collection(db, "users", uid, "trips", id, "spots");
   const tSpot = (uid, id, sid) => doc(db, "users", uid, "trips", id, "spots", sid);
+  const trashCol = (uid) => collection(db, "users", uid, "trash");
+  const trashRef = (uid, id) => doc(db, "users", uid, "trash", id);
   const shareRef = (sid) => doc(db, "shares", sid);
   const sSpots = (sid) => collection(db, "shares", sid, "spots");
   const sSpot = (sid, id) => doc(db, "shares", sid, "spots", id);
@@ -6429,6 +6608,7 @@ try {
           await deleteDoc(d.ref);
         }
       } catch (e) {}
+      try { await clearCol(trashCol(uid)); } catch (e) {}
       try { await clearCol(collection(db, "users", uid, "spots")); } catch (e) {}
       try { await deleteDoc(doc(db, "users", uid, "trip", "main")); } catch (e) {}
       await deleteDoc(metaRef(uid));
@@ -6475,6 +6655,15 @@ try {
       await runOps(ops);
       await setDoc(tripRef(uid, id), trip);
     },
+    /* 回收桶：刪掉的行程先存一份完整快照，30 天內都還救得回來 */
+    async trashPut(uid, id, rec) { await setDoc(trashRef(uid, id), rec); },
+    async trashList(uid) {
+      const qs = await getDocs(trashCol(uid));
+      return qs.docs.map((d) => { const t = d.data() || {}; return { id: d.id, name: t.name || "", at: t.at || 0, n: t.n || 0, days: t.days || 0, shareId: t.shareId || "", cloud: true }; });
+    },
+    async trashGet(uid, id) { const d = await getDoc(trashRef(uid, id)); return d.exists() ? d.data() : null; },
+    async trashDrop(uid, id) { await deleteDoc(trashRef(uid, id)); },
+    async undelete(uid, id) { await setDoc(metaRef(uid), { deleted: arrayRemove(id) }, { merge: true }); },
     async deleteTrip(uid, id, sid) {
       await setDoc(metaRef(uid), { deleted: arrayUnion(id) }, { merge: true });
       if (sid) { try { await this.unshare(sid); } catch (e) {} }
