@@ -677,8 +677,22 @@ body.viewer #mapPanel .mphd .sx{display:none}
 #toTop,#buyBtn,#rtBtn,#p2pBtn,#mapBtn,#splitBtn,#fxBtn,#vLib,#vDl,#vMap,#vFx,#vSplit,#vSug{right:18px!important}
 .mko{display:grid;place-items:center}
 .mko span{display:block;width:12px;height:12px;border-radius:50%;background:var(--c,#a8a7a2);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.mko.h span{width:20px;height:20px;border-radius:7px;display:grid;place-items:center;line-height:0}.mko.cur span{width:20px;height:20px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c,#7b8496) 35%,transparent),0 2px 6px rgba(0,0,0,.45)}.mko.cur.h span{width:24px;height:24px}.mklg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 2px 2px;font-size:.76rem;color:var(--muted,#6b7387)}.mklg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.mklg i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.mklg i.h{border-radius:3px}
+
+/* ===== 每日時間密度條 ===== */
+.dens{position:relative;height:16px;border-radius:5px;background:color-mix(in srgb,var(--line) 42%,transparent);overflow:hidden;margin:2px 0 5px}
+.dens i{position:absolute;top:0;bottom:0;display:block}
+.dens i.st{background:var(--blue);opacity:.85;border-radius:3px}
+.dens i.st.food{background:var(--tag-food)}
+.dens i.st.bed{background:color-mix(in srgb,var(--blue2,var(--blue)) 70%,#fff)}
+.dens i.mv{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 22%,transparent) 0 3px,transparent 3px 6px)}
+.dens u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--hit);border-radius:2px;z-index:2}
+.densx{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:.72rem;color:var(--muted);margin:-2px 0 9px;line-height:1.5}
+.densx b{font-weight:600;color:var(--ink)}
+.densx .warn{color:var(--hit)}
+.denshd{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);margin:0 0 1px;letter-spacing:.3px}
 /* 設定、景點視窗要蓋過右下角浮動按鈕 */
 .setback{z-index:70!important}.settings{z-index:71!important}
+
 </style>
 <style id="chk-css">
 .spotm .shead .chkhd{width:34px;height:34px;padding:0;display:inline-grid;place-items:center;border-radius:50%;color:#025373;border:1px solid #cfc4c4;background:#fff;vertical-align:middle}.spotm .shead #spotBtns{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;flex:none}
@@ -1402,6 +1416,55 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
   function t2m(v){var m=/^(\d{1,2}):(\d{2})$/.exec(v||"");return m?(+m[1])*60+(+m[2]):null}
   function m2t(n){n=((Math.round(n)%1440)+1440)%1440;return ("0"+Math.floor(n/60)).slice(-2)+":"+("0"+n%60).slice(-2)}
   function numv(v){if(v===""||v==null)return null;var n=Math.round(Number(v));return isFinite(n)&&n>=0?n:null}
+  /* ===== 每日時間密度條：所有天共用同一個時間刻度，才能互相比較 ===== */
+  function densWin(){
+    var lo=null,hi=null;
+    s.days.forEach(function(d){
+      calcDay(validItems(d)).forEach(function(r){
+        if(r.arr==null)return;
+        var a=r.arr,b=(r.leave!=null?r.leave:r.arr);
+        if(lo==null||a<lo)lo=a;
+        if(hi==null||b>hi)hi=b;
+      });
+    });
+    if(lo==null)return null;
+    lo=Math.floor(lo/60)*60;hi=Math.ceil(hi/60)*60;
+    if(hi-lo<480)hi=lo+480;          /* 至少 8 小時，短的一天才不會被放大失真 */
+    return {lo:lo,hi:hi};
+  }
+  function densHtml(di,win){
+    if(!win)return "";
+    var vl=validItems(s.days[di]||[]),cr=calcDay(vl);
+    if(!vl.length)return "";
+    var span=win.hi-win.lo,pc=function(m){return (m-win.lo)/span*100};
+    var segs="",stay=0,move=0,first=null,last=null;
+    for(var i=0;i<vl.length;i++){
+      var r=cr[i];if(r.arr==null)continue;
+      if(first==null)first=r.arr;
+      var end=(r.leave!=null?r.leave:r.arr+15);last=end;
+      if(i>0&&cr[i-1].leave!=null&&r.arr>cr[i-1].leave){
+        var m0=cr[i-1].leave,mw=r.arr-m0;move+=mw;
+        segs+='<i class="mv" style="left:'+pc(m0).toFixed(2)+'%;width:'+Math.max(.4,mw/span*100).toFixed(2)+'%"></i>';
+      }
+      if(r.leave!=null)stay+=r.leave-r.arr;
+      var sp=spot(vl[i].sid),cls=(sp.cat==="美食"||sp.cat==="點心")?" food":(sp.cat==="住宿"?" bed":"");
+      segs+='<i class="st'+cls+'" style="left:'+pc(r.arr).toFixed(2)+'%;width:'+Math.max(.6,(end-r.arr)/span*100).toFixed(2)+'%" title="'+esc(sp.name)+' '+m2t(r.arr)+(r.leave!=null?"\u2013"+m2t(r.leave):"")+'"></i>';
+    }
+    if(first==null)return "";
+    var nowBar="",dt=dayDateObj(di),td=new Date();
+    if(dt&&dt.getFullYear()===td.getFullYear()&&dt.getMonth()===td.getMonth()&&dt.getDate()===td.getDate()){
+      var nm=td.getHours()*60+td.getMinutes();
+      if(nm>=win.lo&&nm<=win.hi)nowBar='<u style="left:'+pc(nm).toFixed(2)+'%" title="現在"></u>';
+    }
+    var total=last-first,free=Math.max(0,total-stay-move);
+    var bits=['<span><b>'+m2t(first)+'\u2013'+m2t(last)+'</b></span>',
+              '<span'+(total>=720?' class="warn"':'')+'>在外 <b>'+durTxt(total)+'</b></span>'];
+    if(stay)bits.push('<span>停留 <b>'+durTxt(stay)+'</b></span>');
+    if(move)bits.push('<span'+(move>total*0.35?' class="warn"':'')+'>移動 <b>'+durTxt(move)+'</b></span>');
+    if(free>=20)bits.push('<span>空檔 <b>'+durTxt(free)+'</b></span>');
+    return '<div class="denshd"><span>'+m2t(win.lo)+'</span><span>'+m2t(win.hi)+'</span></div>'+
+      '<div class="dens">'+segs+nowBar+'</div><div class="densx">'+bits.join("")+'</div>';
+  }
   function calcDay(list){
     var out=[],prev=null;
     list.forEach(function(it,i){
@@ -1491,6 +1554,7 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
   document.addEventListener("click",function(e){var b=e.target.closest(".cpy");if(!b)return;e.preventDefault();e.stopPropagation();var tx=b.dataset.ctext!==undefined?b.dataset.ctext:(b.previousElementSibling&&b.previousElementSibling.value)||"";copyText(tx.trim())},true);
   function mapUrl(sp){var q=(sp.ko||(sp.name===UNNAMED?"":sp.name)||"")+(sp.addr?" "+sp.addr:"");return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q.trim())}
 
+
   if(window.claude&&claude.use){claude.use("downloads").then(function(d){downloads=d}).catch(function(){})}
 
   var libPlanned={};
@@ -1574,10 +1638,11 @@ body.viewer.vready :is(#vDl,#vLib,#vSug,#vFx,#vMap,#vSplit,#fabTg){animation:fab
     $("lib").innerHTML=shown.length?shown.map(function(sp){return blk(sp,null,null,true)}).join(""):'<p class="hint" style="margin:8px">'+(s.spots.length?'沒有符合篩選條件的景點。':'還沒有景點。複製 Google 地圖連結後按「貼上連結」，或按「手動輸入」，再把景點拖到每天的行程；點一下景點可編輯地址與備註，手機請長按再拖曳。')+'</p>';
     drawFilter();drawJump();renderHotels();
     var keepSL=$("days").scrollLeft;
+    var DW=densWin();
     $("days").innerHTML=s.days.map(function(d,i){
       var vl=validItems(d),cr=calcDay(vl);
       var items=vl.map(function(it,k){return slotHtml(it,k,cr[k],i)}).join("");
-      return '<div class="day"><header><b>第 '+(i+1)+' 天</b><span>'+d.length+' 站</span>'+(s.days.length>1?'<button data-delday="'+i+'" aria-label="刪除第 '+(i+1)+' 天">✕</button>':'')+'</header>'+
+      return '<div class="day"><header><b>第 '+(i+1)+' 天</b><span>'+d.length+' 站</span>'+(s.days.length>1?'<button data-delday="'+i+'" aria-label="刪除第 '+(i+1)+' 天">✕</button>':'')+'</header>'+densHtml(i,DW)+
         '<div class="drop dz" data-day="'+i+'">'+(items||'<div class="empty">拖曳景點到這裡</div>')+'</div><button type="button" class="dayadd" data-pickday="'+i+'" aria-label="從景點庫加入第 '+(i+1)+' 天" title="從景點庫加入"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>';
     }).join("")+'<button class="addday" id="addday">＋ 新增一天</button>';
     $("days").scrollLeft=keepSL;
