@@ -162,8 +162,15 @@ $("scan").onclick=function(){
         if(ok(d))found.push({src:"本機行程",id:k.slice((KEY+"-t-").length),data:d});
       }
     }
+    for(i=0;i<localStorage.length;i++){
+      k=localStorage.key(i);
+      if(k&&k.indexOf(KEY+"-bak-")===0){
+        var v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}
+        if(v&&ok(v.data))found.push({src:"被雲端覆蓋前留的"+(v.at?("（"+new Date(v.at).toLocaleString("zh-TW")+"）"):""),id:v.id||k,data:v.data,hot:true});
+      }
+    }
     var p=null;try{p=JSON.parse(localStorage.getItem(KEY+"-prev")||"null")}catch(e){}
-    if(p&&ok(p.data))found.push({src:"被覆蓋前的暫存",id:p.id||"prev",data:p.data,hot:true});
+    if(p&&ok(p.data)&&!found.some(function(f){return f.hot&&f.id===p.id}))found.push({src:"被覆蓋前的暫存",id:p.id||"prev",data:p.data,hot:true});
   }catch(e){msg("lMsg","讀不到這個瀏覽器的儲存空間（"+(e.message||e)+"）。","e");return}
   var names={};
   try{var idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null");if(idx&&idx.list)idx.list.forEach(function(e){names[e.id]=e.name||""})}catch(e){}
