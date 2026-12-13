@@ -81,12 +81,16 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;ov
   </div>
 
   <div class="card" id="reidCard" hidden>
-    <h2>把救回來的行程改掛回原本的編號</h2>
-    <p class="small">雲端那份也被刪掉時才需要這個。它會把這台裝置上某個行程的編號換成原本的編號，下次同步就長回原本那一格，舊的分享連結也能繼續用。只改這台裝置，不會動到雲端。<b>先確定那個編號已經不在「已刪除」清單裡</b>，否則一同步又會被清掉。</p>
-    <p class="small">要搬的行程<br><select id="reFrom" style="width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px"></select></p>
-    <p class="small">改成這個編號<br><input type="text" id="reTo" placeholder="原本的行程編號"></p>
-    <p class="small">分享 ID（選填，要沿用舊連結就填）<br><input type="text" id="reSid" placeholder="留空就不動"></p>
-    <div class="row"><button class="pri" id="reGo" type="button">改掛</button><button id="reScan" type="button">重新讀取清單</button></div>
+    <h2>把救回來的行程接回舊身分</h2>
+    <p class="small">雲端正本已經沒了的時候用這個。兩欄都是選填，只填要處理的那一項，只改這台裝置，不會動到雲端。</p>
+    <ul class="small">
+      <li><b>只想保住舊的分享連結</b>：只填分享 ID。行程編號本身不影響連結，不用改。</li>
+      <li><b>連編號也想一模一樣</b>：填編號。先確定它已經不在上面的「已刪除」清單裡，否則一同步又會被清掉。</li>
+    </ul>
+    <p class="small">要處理的行程<br><select id="reFrom" style="width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px"></select></p>
+    <p class="small">沿用這個分享 ID<br><input type="text" id="reSid" placeholder="貼舊的分享連結後面那串，不用就留空"></p>
+    <p class="small">改成這個編號<br><input type="text" id="reTo" placeholder="不改就留空"></p>
+    <div class="row"><button class="pri" id="reGo" type="button">套用</button><button id="reScan" type="button">重新讀取清單</button></div>
     <div class="msg" id="rMsg"></div>
   </div>
 
@@ -226,33 +230,51 @@ function reScan(){
 $("reScan").onclick=reScan;
 $("reGo").onclick=function(){
   var from=$("reFrom").value,to=$("reTo").value.trim(),sidv=$("reSid").value.trim();
-  if(!from){msg("rMsg","沒有可以搬的行程。","e");return}
-  if(!/^[A-Za-z0-9_-]{1,40}$/.test(to)){msg("rMsg","編號格式不對。","e");return}
-  if(to===from){msg("rMsg","新舊編號一樣，不用改。","e");return}
-  if(sidv&&!/^[A-Za-z0-9_-]{16,64}$/.test(sidv)){msg("rMsg","分享 ID 格式不對。","e");return}
+  if(!from){msg("rMsg","沒有可以處理的行程。","e");return}
+  if(!to&&!sidv){msg("rMsg","分享 ID 和編號至少要填一個。","e");return}
+  if(to&&!/^[A-Za-z0-9_-]{1,40}$/.test(to)){msg("rMsg","編號格式不對。","e");return}
+  if(to&&to===from){msg("rMsg","新舊編號一樣，編號那欄可以留空。","e");return}
+  if(sidv&&!/^[A-Za-z0-9_-]{16,64}$/.test(sidv)){msg("rMsg","分享 ID 格式不對，應該是 16 到 64 個英數字。","e");return}
   var idx=null;try{idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){}
   if(!idx||!idx.list){msg("rMsg","讀不到這台裝置的行程索引。","e");return}
-  if(idx.list.some(function(e){return e.id===to})){msg("rMsg","這台裝置上已經有一個行程用這個編號了，先把它處理掉再來。","e");return}
+  if(to&&idx.list.some(function(e){return e.id===to})){msg("rMsg","這台裝置上已經有一個行程用這個編號了，先把它處理掉再來。","e");return}
   var ent=idx.list.filter(function(e){return e.id===from})[0];
   if(!ent){msg("rMsg","找不到那個行程。","e");return}
   var body=localStorage.getItem(KEY+"-t-"+from);
-  if(!body){msg("rMsg","那個行程沒有內容，不搬。","e");return}
-  if(!confirm("把「"+(ent.name||from)+"」的編號從\n"+from+"\n改成\n"+to+"\n\n下次打開 trip 頁同步時，它會以這個編號上傳。確定嗎？"))return;
+  if(!body){msg("rMsg","那個行程沒有內容，不處理。","e");return}
+  var what=[];
+  if(sidv)what.push("接回分享 ID "+sidv+"（舊連結會指到這個行程）");
+  if(to)what.push("編號從 "+from+" 改成 "+to);
+  if(!confirm("對「"+(ent.name||from)+"」做這些事：\n\n・"+what.join("\n・")+"\n\n下次打開 trip 頁同步時生效。確定嗎？"))return;
   try{
-    localStorage.setItem(KEY+"-t-"+to,body);localStorage.removeItem(KEY+"-t-"+from);
-    var h=localStorage.getItem(KEY+"-hist-"+from);
-    if(h){localStorage.setItem(KEY+"-hist-"+to,h);localStorage.removeItem(KEY+"-hist-"+from)}
-    ent.id=to;ent.ts=0;ent.dirty=true;ent.ver=(ent.ver||0)+1;
+    if(to){
+      localStorage.setItem(KEY+"-t-"+to,body);localStorage.removeItem(KEY+"-t-"+from);
+      var h=localStorage.getItem(KEY+"-hist-"+from);
+      if(h){localStorage.setItem(KEY+"-hist-"+to,h);localStorage.removeItem(KEY+"-hist-"+from)}
+      ent.id=to;
+      if(idx.cur===from)idx.cur=to;
+    }
+    ent.ts=0;ent.dirty=true;ent.ver=(ent.ver||0)+1;
     if(sidv){ent.shareId=sidv;ent.shareFull=true}
-    if(idx.cur===from)idx.cur=to;
     localStorage.setItem(KEY+"-idx",JSON.stringify(idx));
   }catch(e){msg("rMsg","改不了（"+(e.message||e)+"）。","e");return}
   reScan();
-  msg("rMsg","改好了。回到 trip 頁重新整理，登入後它會用新編號上傳；如果雲端還留著同編號的舊資料，會跳出視窗問你要用哪一邊。","k");
+  msg("rMsg","好了。回到 trip 頁重新整理並登入，它會把這份重新上傳"+(sidv?"，舊的分享連結就會指到它":"")+"。如果雲端還留著同編號的舊資料，會跳出視窗問你要用哪一邊。","k");
 };
 reScan();
 
 var ME=null;
+function localName(id){
+  try{
+    var idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null");
+    if(idx&&idx.list){var e=idx.list.filter(function(x){return x.id===id})[0];if(e&&e.name)return e.name}
+    var d=JSON.parse(localStorage.getItem(KEY+"-t-"+id)||"null");
+    if(d&&d.title)return d.title;
+    var p=JSON.parse(localStorage.getItem(KEY+"-prev")||"null");
+    if(p&&p.id===id&&p.data&&p.data.title)return p.data.title;
+  }catch(e){}
+  return "";
+}
 function drawCloud(trips,del){
   var h="";
   h+='<p class="small" style="margin-top:14px"><b>雲端現有的行程（'+trips.length+'）</b></p>';
@@ -262,12 +284,16 @@ function drawCloud(trips,del){
       (t.updatedAt?'<br>更新 '+esc(new Date(t.updatedAt).toLocaleString("zh-TW")):'')+'</span></span>'+
       (del.indexOf(t.id)>=0?'<span class="tag">被標成已刪除</span>':'')+'</div>';
   }).join(""):'<div class="empty">雲端這個帳號底下沒有任何行程。</div>';
-  h+='<p class="small" style="margin-top:16px"><b>「已刪除」清單（'+del.length+'）</b><br>只要編號還在這張清單上，每台裝置同步時都會把它清掉，所以原本那一格永遠不會回來。</p>';
-  h+=del.length?del.map(function(id,n){
-    var t=trips.filter(function(x){return x.id===id})[0];
-    return '<div class="it"><span class="m"><b>'+esc(id)+'</b><span class="d">'+
-      (t?'雲端資料還在（'+esc(t.title||"未命名")+'），移出清單就會自己回來':'雲端資料已經沒了，移出清單後再用下面的「改掛」把救回來的那份接上去')+
-      '</span></span><button class="sm pri" data-u="'+esc(id)+'" type="button">移出已刪除清單</button></div>';
+  var live=del.filter(function(id){return trips.some(function(x){return x.id===id})});
+  h+='<p class="small" style="margin-top:16px"><b>「已刪除」清單（'+del.length+'）</b><br>只要編號還在這張清單上，同步時每台裝置都會把它清掉。'+
+    (live.length?'其中 <b>'+live.length+' 個雲端資料還在</b>，就是下面標成「可以救」的那些——不用猜，有標題的才是真的救得回來。':'這些編號在雲端都已經沒有資料了，移不移出都不會變出東西，可以不用管。')+'</p>';
+  h+=del.length?del.map(function(id){
+    var t=trips.filter(function(x){return x.id===id})[0],nm=localName(id);
+    return '<div class="it"><span class="m"><b>'+esc(t?(t.title||"（未命名行程）"):(nm||id))+
+      (t?'<span class="tag g">可以救</span>':'<span class="tag">雲端沒資料</span>')+'</b><span class="d">編號 '+esc(id)+'<br>'+
+      (t?('雲端資料還在'+(t.shareId?'，分享 '+esc(t.shareId):'')+'，移出清單就會自己回到選單裡')
+        :(nm?'這台裝置記得它叫「'+esc(nm)+'」，但雲端資料已經沒了':'雲端資料已經沒了，移出清單也不會變出東西'))+
+      '</span></span><button class="sm'+(t?' pri':'')+'" data-u="'+esc(id)+'" type="button">移出清單</button></div>';
   }).join(""):'<div class="empty">清單是空的。</div>';
   $("cloudList").innerHTML=h;
   [].forEach.call($("cloudList").querySelectorAll("[data-u]"),function(b){
