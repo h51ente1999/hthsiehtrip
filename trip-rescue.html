@@ -46,7 +46,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;ov
 <body>
 <div class="wrap">
   <h1><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></i>行程救援</h1>
-  <p class="sub">把行程從瀏覽器暫存或分享連結撈回來，存成備份檔，再用 trip 頁的「還原備份」放回去。這一頁只會讀取，不會寫入雲端。</p>
+  <p class="sub">分享頁打得開，就表示那份資料還在。這一頁把它整份撈回來，一鍵放回 trip 頁，或存成備份檔自己還原。除了你主動按的那顆「移出清單」之外，不會寫入雲端。</p>
 
   <div class="card warn">
     <h2>先別做這件事</h2>
@@ -69,6 +69,12 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;ov
     <div class="row"><button class="pri" id="load" type="button">讀取</button></div>
     <div id="shareList"></div>
     <div class="msg" id="sMsg"></div>
+    <div id="putBox" hidden>
+      <p class="small" style="margin-top:14px"><b>直接放回 trip 頁</b>　不用下載檔案也不用手動還原。它會把整份行程寫進這台裝置，並且把舊的分享 ID 接上去，下次打開 trip 頁登入就會上傳、連結照樣有效。<b>請先把 trip 頁的分頁關掉</b>，不然它可能會蓋掉這裡的修改。</p>
+      <p class="small">放到哪裡<br><select id="putTo" style="width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;min-height:42px"></select></p>
+      <label class="small"><input type="checkbox" id="putTheme"> 一併還原顏色設定</label>
+      <div class="msg" id="pMsg"></div>
+    </div>
   </div>
 
   <div class="card">
@@ -95,7 +101,8 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;ov
   </div>
 
   <div class="card">
-    <h2>四、放回 trip 頁</h2>
+    <h2>四、用備份檔還原（備用做法）</h2>
+    <p class="small">第二區的「放回 trip 頁」已經幫你做完了，這裡是不想用那顆按鈕時的手動流程。</p>
     <ol class="small">
       <li>打開 trip 頁，先<b>新增一個空白行程</b>（還原會覆蓋目前這個行程的內容）。</li>
       <li>右上角設定 → 資料備份 → <b>還原備份</b>，選剛剛下載的檔案。</li>
@@ -209,16 +216,68 @@ $("load").onclick=async function(){
     var e=!ok(f.data);
     return '<div class="it"><span class="m"><b>'+esc(f.data.title||"（未命名行程）")+(e?'<span class="tag">這份是空的</span>':'')+'</b>'+
       '<span class="d">'+esc(cnt(f.data))+'<br>'+esc(f.id)+'</span></span>'+
-      '<button class="sm'+(e?'':' pri')+'" data-n="'+n+'" type="button">下載備份</button></div>';
+      '<span style="display:flex;gap:6px;flex-wrap:wrap">'+
+      (e?'':'<button class="sm pri" data-p="'+n+'" type="button">放回 trip 頁</button>')+
+      '<button class="sm" data-n="'+n+'" type="button">下載備份</button></span></div>';
   }).join("");
   [].forEach.call($("shareList").querySelectorAll("[data-n]"),function(b){
     b.onclick=function(){var f=got[+b.dataset.n];save(fname(f.data.title,"分享"),f.data,f.theme);msg("sMsg","已產生備份檔。","k")};
   });
+  [].forEach.call($("shareList").querySelectorAll("[data-p]"),function(b){
+    b.onclick=function(){putBack(got[+b.dataset.p])};
+  });
+  $("putBox").hidden=!got.some(function(f){return ok(f.data)});
+  drawPutTo();
   msg("sMsg",(got.length?"讀到 "+got.length+" 份。":"")+(bad.length?" 失敗："+bad.join("；"):""),bad.length?"e":"k");
 };
 
+/* ---------- 直接寫回這台裝置 ---------- */
+function readIdx(){try{return JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){return null}}
+function newId(){function u(){return Math.random().toString(36).slice(2,9)}return u()+u()}
+function drawPutTo(){
+  var idx=readIdx(),sel=$("putTo");if(!sel)return;
+  var h='<option value="">新增一個行程</option>';
+  if(idx&&idx.list)h+=idx.list.map(function(e){
+    var d=null;try{d=JSON.parse(localStorage.getItem(KEY+"-t-"+e.id))}catch(x){}
+    return '<option value="'+esc(e.id)+'">蓋掉：'+esc(e.name||(d&&d.title)||"（未命名）")+'　'+((d&&d.spots||[]).length)+' 個景點</option>';
+  }).join("");
+  sel.innerHTML=h;
+}
+function putBack(f){
+  if(!ok(f.data)){msg("pMsg","這份是空的，不放。","e");return}
+  var idx=readIdx();
+  if(!idx||!Array.isArray(idx.list)){idx={cur:"",uid:"",list:[],pendingDel:[]}}
+  var tgt=$("putTo").value,ent=null;
+  if(tgt){
+    ent=idx.list.filter(function(e){return e.id===tgt})[0];
+    if(!ent){msg("pMsg","找不到要蓋掉的那個行程，重新讀一次清單。","e");drawPutTo();return}
+    if(!confirm("用「"+(f.data.title||"未命名")+"」蓋掉「"+(ent.name||tgt)+"」？\n\n原本那個行程在這台裝置上的內容會被取代。"))return;
+  }else{
+    if(!confirm("把「"+(f.data.title||"未命名")+"」放進這台裝置（"+f.data.spots.length+" 個景點），並接上分享 ID "+f.id+"？"))return;
+    var nid=newId();
+    ent={id:nid,name:"",created:Date.now(),ts:0,dirty:true,ver:1,shareId:""};
+    idx.list.push(ent);
+  }
+  try{
+    localStorage.setItem(KEY+"-t-"+ent.id,JSON.stringify(f.data));
+    ent.name=f.data.title||"";ent.ts=0;ent.dirty=true;ent.ver=(ent.ver||0)+1;
+    ent.shareId=f.id;ent.shareFull=true;
+    /* 同一個分享 ID 不能掛在兩個行程上，不然同步會互相覆蓋 */
+    idx.list.forEach(function(o){if(o!==ent&&o.shareId===f.id){o.shareId="";o.shareFull=false;o.dirty=true;o.ver=(o.ver||0)+1}});
+    idx.cur=ent.id;
+    localStorage.setItem(KEY+"-idx",JSON.stringify(idx));
+    if($("putTheme").checked&&f.theme){
+      var t={},cur={};try{cur=JSON.parse(localStorage.getItem(KEY+"-theme")||"{}")||{}}catch(e){}
+      Object.keys(f.theme).forEach(function(k){if(/^--[a-z0-9-]+$/.test(k)&&/^#[0-9a-f]{6}$/i.test(f.theme[k]))t[k]=f.theme[k]});
+      localStorage.setItem(KEY+"-theme",JSON.stringify(Object.assign(cur,t)));
+    }
+  }catch(e){msg("pMsg","寫不進去（"+(e.message||e)+"），可能是瀏覽器儲存空間滿了。","e");return}
+  drawPutTo();if(window.reScan)reScan();
+  msg("pMsg","已經放進這台裝置了（"+f.data.spots.length+" 個景點）。打開 trip 頁、登入，它會自動上傳，舊的分享連結會指到這一份。","k");
+}
+
 /* ---------- 三、雲端檢查 ---------- */
-function reScan(){
+window.reScan=function reScan(){
   var idx=null;try{idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null")}catch(e){}
   var sel=$("reFrom");
   if(!idx||!idx.list||!idx.list.length){sel.innerHTML='<option value="">（這台裝置沒有行程）</option>';return}
@@ -227,7 +286,7 @@ function reScan(){
     return '<option value="'+esc(e.id)+'">'+esc((e.name||(d&&d.title)||"（未命名）"))+'　['+esc(e.id)+']　'+((d&&d.spots||[]).length)+' 個景點</option>';
   }).join("");
 }
-$("reScan").onclick=reScan;
+$("reScan").onclick=window.reScan;
 $("reGo").onclick=function(){
   var from=$("reFrom").value,to=$("reTo").value.trim(),sidv=$("reSid").value.trim();
   if(!from){msg("rMsg","沒有可以處理的行程。","e");return}
@@ -255,13 +314,16 @@ $("reGo").onclick=function(){
       if(idx.cur===from)idx.cur=to;
     }
     ent.ts=0;ent.dirty=true;ent.ver=(ent.ver||0)+1;
-    if(sidv){ent.shareId=sidv;ent.shareFull=true}
+    if(sidv){
+      ent.shareId=sidv;ent.shareFull=true;
+      idx.list.forEach(function(o){if(o!==ent&&o.shareId===sidv){o.shareId="";o.shareFull=false;o.dirty=true;o.ver=(o.ver||0)+1}});
+    }
     localStorage.setItem(KEY+"-idx",JSON.stringify(idx));
   }catch(e){msg("rMsg","改不了（"+(e.message||e)+"）。","e");return}
-  reScan();
+  window.reScan();drawPutTo();
   msg("rMsg","好了。回到 trip 頁重新整理並登入，它會把這份重新上傳"+(sidv?"，舊的分享連結就會指到它":"")+"。如果雲端還留著同編號的舊資料，會跳出視窗問你要用哪一邊。","k");
 };
-reScan();
+window.reScan();
 
 var ME=null;
 function localName(id){
