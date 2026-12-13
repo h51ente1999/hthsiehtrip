@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>行程救援</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23c8805f'/%3E%3Cg%20fill='none'%20stroke='%23fff'%20stroke-width='5'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M32%2014v26'/%3E%3Cpath%20d='M21%2030l11%2011%2011-11'/%3E%3Cpath%20d='M16%2048h32'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#f3f5fa;--surface:#fff;--ink:#232a3c;--muted:#67708a;--line:#d7deea;--soft:#eef2f8;--accent:#5a8dbd;--accent2:#8570b4;--ok:#3f8f6f;--warn:#b3453b;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121722;--surface:#1b2230;--ink:#e8ecf4;--muted:#9aa5bd;--line:#2d3647;--soft:#222b3b;--accent:#6d9fcf;--accent2:#9a86c4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Huninn","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.7;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.35rem;margin:6px 0 2px;display:flex;align-items:center;gap:10px}
+h1 i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;flex:none}
+h2{font-size:1.02rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.card{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 14px -8px rgba(30,40,70,.35)}
+.card.warn{border:1.5px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
+p{margin:6px 0}
+.small{font-size:.85rem;color:var(--muted)}
+ol,ul{margin:6px 0;padding-left:1.3em}
+li{margin:4px 0}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;font-size:1rem}
+textarea{min-height:92px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:9px 16px;min-height:42px;cursor:pointer}
+button.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on);border-color:transparent;font-weight:700}
+button.sm{padding:5px 12px;min-height:34px;font-size:.88rem}
+button:disabled{opacity:.5;cursor:default}
+.it{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);padding:12px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.it:first-of-type{border-top:0}
+.it .m{flex:1;min-width:180px}
+.it b{display:block;overflow-wrap:anywhere}
+.it .d{font-size:.82rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.72rem;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--muted);margin-left:6px}
+.tag.g{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.msg{font-size:.88rem;margin-top:10px;min-height:1.3em}
+.msg.e{color:var(--warn)}
+.msg.k{color:var(--ok)}
+.empty{text-align:center;color:var(--muted);padding:18px 6px;font-size:.9rem}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:.88em;overflow-wrap:anywhere}
+.out{width:100%;min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></i>行程救援</h1>
+  <p class="sub">把行程從瀏覽器暫存或分享連結撈回來，存成備份檔，再用 trip 頁的「還原備份」放回去。這一頁只會讀取，不會寫入雲端。</p>
+
+  <div class="card warn">
+    <h2>先別做這件事</h2>
+    <p class="small">在救回來之前，<b>不要在還看得到資料的裝置上打開 trip 頁並保持登入</b>。如果行程是被刪掉的，那台裝置一登入同步就會跟著把本機資料也清掉。要開就先關掉網路，或先用下面的「這台裝置」區塊把東西撈出來。</p>
+  </div>
+
+  <div class="card">
+    <h2>一、這台裝置的暫存</h2>
+    <p class="small">讀取這個瀏覽器裡 trip 頁留下的資料，包含被雲端覆蓋前自動留的那一份。要在 <b>和 trip 頁同一個網址</b> 下打開這一頁才看得到。</p>
+    <div class="row"><button class="pri" id="scan" type="button">掃描這台裝置</button></div>
+    <div id="localList"></div>
+    <div class="msg" id="lMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>二、從分享連結救回</h2>
+    <p class="small">分享頁還開得起來，就表示那份公開副本還在。貼上分享連結（或只貼後面那串 ID），一行一個：</p>
+    <textarea id="links" placeholder="https://hthsieh.com/share.html?share=xxxxxxxxxxxxxxxx
+也可以直接貼 xxxxxxxxxxxxxxxx"></textarea>
+    <div class="row"><button class="pri" id="load" type="button">讀取</button></div>
+    <div id="shareList"></div>
+    <div class="msg" id="sMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>三、放回 trip 頁</h2>
+    <ol class="small">
+      <li>打開 trip 頁，先<b>新增一個空白行程</b>（還原會覆蓋目前這個行程的內容）。</li>
+      <li>右上角設定 → 資料備份 → <b>還原備份</b>，選剛剛下載的檔案。</li>
+      <li>確認內容對了，再讓它同步上雲端。有多個行程就重複一次。</li>
+    </ol>
+    <p class="small">救回來的包含景點、每日行程、航班、住宿、顏色設定和景點照片。沒有包含的只有編輯紀錄（hist）和分享連結本身，分享連結重新產生即可。</p>
+  </div>
+
+  <div class="card" id="outCard" hidden>
+    <h2>備份內容</h2>
+    <p class="small">沒辦法直接下載時用這個：全選複製，貼到記事本，存成 <code>.json</code>。</p>
+    <textarea class="out" id="out" readonly></textarea>
+  </div>
+</div>
+
+<script>
+"use strict";
+var KEY="travel-spots-v1";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]})}
+function msg(id,t,k){var e=$(id);e.textContent=t||"";e.className="msg"+(k?" "+k:"")}
+function theme(){try{return JSON.parse(localStorage.getItem(KEY+"-theme")||"{}")||{}}catch(e){return {}}}
+function pack(data,th){return JSON.stringify({app:"travel-spots",version:1,exportedAt:new Date().toISOString(),data:data,theme:th||theme()})}
+function dl(name,json){
+  try{
+    var b=new Blob([json],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+    return true;
+  }catch(e){return false}
+}
+function show(json){$("outCard").hidden=false;var t=$("out");t.value=json;t.focus();t.select();t.scrollIntoView({behavior:"smooth",block:"center"})}
+function save(name,data,th){
+  var json=pack(data,th);
+  if(!dl(name,json))show(json);
+}
+function cnt(d){
+  var sp=(d&&d.spots||[]).length,dy=(d&&d.days||[]).length;
+  var items=0;(d&&d.days||[]).forEach(function(x){items+=(x||[]).length});
+  return sp+" 個景點・"+dy+" 天・行程裡 "+items+" 項";
+}
+function ok(d){return d&&Array.isArray(d.spots)&&Array.isArray(d.days)&&(d.spots.length||d.days.some(function(x){return (x||[]).length}))}
+function fname(title,tag){
+  var d=new Date(),ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);
+  var t=(title||"行程").replace(/[\\/:*?"<>|]/g,"").slice(0,24);
+  return "救回-"+t+"-"+tag+"-"+ds+".json";
+}
+
+/* ---------- 一、本機 ---------- */
+$("scan").onclick=function(){
+  var found=[],i,k;
+  try{
+    for(i=0;i<localStorage.length;i++){
+      k=localStorage.key(i);
+      if(k&&k.indexOf(KEY+"-t-")===0){
+        var d=null;try{d=JSON.parse(localStorage.getItem(k))}catch(e){}
+        if(ok(d))found.push({src:"本機行程",id:k.slice((KEY+"-t-").length),data:d});
+      }
+    }
+    var p=null;try{p=JSON.parse(localStorage.getItem(KEY+"-prev")||"null")}catch(e){}
+    if(p&&ok(p.data))found.push({src:"被覆蓋前的暫存",id:p.id||"prev",data:p.data,hot:true});
+  }catch(e){msg("lMsg","讀不到這個瀏覽器的儲存空間（"+(e.message||e)+"）。","e");return}
+  var names={};
+  try{var idx=JSON.parse(localStorage.getItem(KEY+"-idx")||"null");if(idx&&idx.list)idx.list.forEach(function(e){names[e.id]=e.name||""})}catch(e){}
+  if(!found.length){$("localList").innerHTML='<div class="empty">這個瀏覽器裡沒有找到行程資料。<br>換一台還看得到行程的裝置再試，或用下面的分享連結救回。</div>';msg("lMsg","");return}
+  $("localList").innerHTML=found.map(function(f,n){
+    var t=f.data.title||names[f.id]||"（未命名行程）";
+    return '<div class="it"><span class="m"><b>'+esc(t)+(f.hot?'<span class="tag g">自動暫存</span>':'')+'</b>'+
+      '<span class="d">'+esc(f.src)+'・'+esc(cnt(f.data))+'</span></span>'+
+      '<button class="sm pri" data-n="'+n+'" type="button">下載備份</button></div>';
+  }).join("");
+  [].forEach.call($("localList").querySelectorAll("[data-n]"),function(b){
+    b.onclick=function(){var f=found[+b.dataset.n];save(fname(f.data.title,f.hot?"暫存":"本機"),f.data);msg("lMsg","已產生備份檔。","k")};
+  });
+  msg("lMsg","找到 "+found.length+" 份。","k");
+};
+
+/* ---------- 二、分享連結 ---------- */
+function sid(line){
+  line=(line||"").trim();if(!line)return "";
+  var m=line.match(/[?&]share=([A-Za-z0-9_-]{16,64})/);
+  if(m)return m[1];
+  if(/^[A-Za-z0-9_-]{16,64}$/.test(line))return line;
+  return "";
+}
+function build(r){
+  var t=r.trip||{},byId={},ordered=[];
+  (r.spots||[]).forEach(function(x){byId[x.id]=x});
+  (t.spotOrder||[]).forEach(function(id){if(byId[id]){ordered.push(byId[id]);delete byId[id]}});
+  Object.keys(byId).forEach(function(id){ordered.push(byId[id])});
+  return {title:t.title||"",cur:t.cur||"",spots:ordered,
+    days:(t.days||[]).map(function(x){return (x&&x.items)||[]}),
+    flights:t.flights,hotelSpots:t.hotelSpots};
+}
+$("load").onclick=async function(){
+  var lines=$("links").value.split(/\n+/).map(sid).filter(Boolean);
+  var uniq=[];lines.forEach(function(x){if(uniq.indexOf(x)<0)uniq.push(x)});
+  if(!uniq.length){msg("sMsg","沒有看到有效的分享連結或 ID。","e");return}
+  if(!window.cloud){msg("sMsg","還在連線到雲端，等一下再按一次。","e");return}
+  this.disabled=true;msg("sMsg","讀取中…");
+  var got=[],bad=[];
+  for(var i=0;i<uniq.length;i++){
+    try{
+      var r=await window.cloud.getShare(uniq[i]);
+      if(r)got.push({id:uniq[i],data:build(r),theme:r.trip&&r.trip.theme});
+      else bad.push(uniq[i]+"：找不到這份分享");
+    }catch(e){bad.push(uniq[i]+"："+((e&&e.code)||(e&&e.message)||"讀取失敗"))}
+  }
+  this.disabled=false;
+  $("shareList").innerHTML=got.map(function(f,n){
+    var e=!ok(f.data);
+    return '<div class="it"><span class="m"><b>'+esc(f.data.title||"（未命名行程）")+(e?'<span class="tag">這份是空的</span>':'')+'</b>'+
+      '<span class="d">'+esc(cnt(f.data))+'<br>'+esc(f.id)+'</span></span>'+
+      '<button class="sm'+(e?'':' pri')+'" data-n="'+n+'" type="button">下載備份</button></div>';
+  }).join("");
+  [].forEach.call($("shareList").querySelectorAll("[data-n]"),function(b){
+    b.onclick=function(){var f=got[+b.dataset.n];save(fname(f.data.title,"分享"),f.data,f.theme);msg("sMsg","已產生備份檔。","k")};
+  });
+  msg("sMsg",(got.length?"讀到 "+got.length+" 份。":"")+(bad.length?" 失敗："+bad.join("；"):""),bad.length?"e":"k");
+};
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js";
+import { initializeFirestore, doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js";
+try{
+  const app = initializeApp({
+    apiKey: "AIzaSyDOyFkCSTcjRmeodaS-O3w-WKkWfsaJ3ls",
+    authDomain: "hthsieh-7b870.firebaseapp.com",
+    projectId: "hthsieh-7b870",
+    storageBucket: "hthsieh-7b870.firebasestorage.app",
+    messagingSenderId: "537319375553",
+    appId: "1:537319375553:web:4fabfc4ee2259776048a40"
+  });
+  const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+  window.cloud = {
+    async getShare(sid){
+      const t = await getDoc(doc(db,"shares",sid));
+      if(!t.exists()) return null;
+      const qs = await getDocs(collection(db,"shares",sid,"spots"));
+      return { trip: t.data(), spots: qs.docs.map(d=>({ ...d.data(), id: d.id })) };
+    }
+  };
+}catch(e){ console.error("Firebase init failed", e); }
+</script>
+</body>
+</html>
