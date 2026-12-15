@@ -147,10 +147,35 @@ h1,h2,h3{margin:0}
 .grphd .c{margin-left:auto;font-weight:600}
 .grphd::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--grad)}
 .grphd.food::before{background:#c8805f}
+/* 分類篩選 */
+.libfilter{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;flex:0 0 auto}
+.libfilter::-webkit-scrollbar{display:none}
+.libfilter button{flex:0 0 auto;border:1px solid var(--line);background:var(--glass2);color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.libfilter button.on{background:var(--grad);color:#fff;border-color:transparent}
+.libfilter button.on.food{background:#c8805f}
+/* 拖曳 */
+.spotc{position:relative}
+.spotc.drag{cursor:grab}
+.spotc.dragging{opacity:.45}
+.drophint{display:none;border:2px dashed var(--vio2);border-radius:14px;padding:14px;text-align:center;color:var(--vio-deep);font-weight:700;font-size:.88rem;margin-top:8px;background:color-mix(in srgb,var(--vio2) 8%,transparent)}
+#pbody.dropok,.leg.dropok{outline:2px dashed var(--vio2);outline-offset:3px;border-radius:14px}
+.ptab.dropok{background:color-mix(in srgb,var(--vio2) 22%,transparent);border-color:var(--vio2)}
+/* 景點詳情卡 */
+.scard-hero{height:170px;border-radius:18px 18px 0 0;margin:-22px -22px 0;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:3.4rem;overflow:hidden}
+.scard-hero img{width:100%;height:100%;object-fit:cover}
+.scard-body{padding-top:14px}
+.scard-cat{display:inline-block;font-size:.74rem;font-weight:700;color:#fff;background:var(--grad);padding:3px 11px;border-radius:999px;margin-bottom:7px}
+.scard-body h3{margin:0 0 2px}
+.scard-body .osub{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.scard-meta{font-size:.9rem;margin:5px 0}
+.scard-meta .k{color:var(--muted);margin-right:7px}
+.scard-links{display:flex;gap:8px;margin:12px 0}
+.scard-links a{flex:1;text-align:center;padding:9px;border-radius:11px;border:1px solid var(--line);background:var(--glass2);color:var(--vio-deep);text-decoration:none;font-weight:700;font-size:.84rem}
+.scard-txt{font-size:.92rem;line-height:1.6;white-space:pre-wrap;color:var(--ink);margin-top:6px}
 .addspot{border:1.5px dashed var(--line);background:transparent;color:var(--vio-deep);border-radius:14px;padding:12px;cursor:pointer;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
 .addspot:hover{background:color-mix(in srgb,var(--vio) 8%,transparent)}
 /* 右側規劃區（編輯模式） */
-#right{position:fixed;z-index:15;right:14px;top:84px;bottom:92px;width:min(480px,47vw);display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.2,.85,.2,1);opacity:0;transform:translateX(calc(100% + 24px))}
+#right{position:fixed;z-index:15;right:14px;top:84px;bottom:92px;width:min(580px,54vw);display:flex;flex-direction:column;gap:10px;transition:transform .5s cubic-bezier(.2,.85,.2,1);opacity:0;transform:translateX(calc(100% + 24px))}
 #right.show{opacity:1;transform:translateX(0)}
 .ptabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;padding:2px}
 .ptabs::-webkit-scrollbar{display:none}
@@ -468,6 +493,7 @@ h1,h2,h3{margin:0}
       <div class="sechd">景點庫<span class="n" id="leftN"></span>
         <div class="grpseg" id="libGrp"><button type="button" data-g="cat" class="on">類別</button><button type="button" data-g="area">區域</button></div>
       </div>
+      <div class="libfilter" id="libFilterRow"></div>
       <div class="lbody" id="leftBody"></div>
     </div>
   </aside>
@@ -525,6 +551,12 @@ h1,h2,h3{margin:0}
   <button class="sx" data-close>×</button>
   <h3>帳號代碼</h3>
   <div id="acctBody"></div>
+</div></div>
+
+<!-- 景點詳情卡 -->
+<div class="modal" id="spotCardModal"><div class="bk" data-close></div><div class="sheet glass">
+  <button class="sx" data-close>×</button>
+  <div id="scardBody"></div>
 </div></div>
 
 <!-- 景點卡編輯器 -->
@@ -834,37 +866,58 @@ function thumbHtml(sp){
   return '<div class="th"'+(cc?' style="background:'+cc+'"':'')+'>'+catEmoji(sp.cat)+'</div>';
 }
 function plannedSet(){var o={};(T.days||[]).forEach(function(d){(d||[]).forEach(function(it){o[it.sid]=1})});return o}
-var libGroup="cat";
+var libGroup="cat",libFilter=null;
 function spotCardHtml(sp,i,planned){
   var tags='';
   if(sp.cat)tags+='<span class="tag'+(sp.cat==="美食"?" food":"")+'">'+esc(sp.cat)+'</span>';
   if(sp.area)tags+='<span class="tag area">'+esc(sp.area)+'</span>';
-  return '<div class="spotc'+(planned?" planned":"")+'" data-i="'+i+'"><button type="button" class="thbtn" data-edit title="編輯">'+thumbHtml(sp)+'</button>'+
+  return '<div class="spotc drag'+(planned?" planned":"")+'" draggable="true" data-i="'+i+'" data-sid="'+sp.id+'"><button type="button" class="thbtn" data-edit title="編輯">'+thumbHtml(sp)+'</button>'+
     '<span class="tx">'+(tags?'<span class="tags">'+tags+'</span>':'')+'<b>'+esc(sp.name)+'</b>'+(sp.oname?'<span class="ko">'+esc(sp.oname)+'</span>':'')+'</span></div>';
+}
+function libKey(){return libGroup==="cat"?"cat":"area"}
+function renderLibFilter(){
+  var key=libKey(),fr=$("libFilterRow");
+  var vals=[],seen={},hasNone=false;
+  T.spots.forEach(function(sp){var v=sp[key]||"";if(!v){hasNone=true;return}if(!seen[v]){seen[v]=1;vals.push(v)}});
+  if(libGroup==="cat")vals.sort(function(a,b){return CATS.indexOf(a)-CATS.indexOf(b)});
+  else vals.sort(function(a,b){return a.localeCompare(b,"zh-Hant")});
+  if(hasNone)vals.push("__none");
+  if(vals.length<=1){fr.innerHTML="";fr.style.display="none";return}
+  fr.style.display="flex";
+  var h='<button data-f="" class="'+(libFilter===null?"on":"")+'">全部</button>';
+  vals.forEach(function(v){var lbl=v==="__none"?(libGroup==="cat"?"未分類":"未分區"):v;h+='<button data-f="'+esc(v)+'" class="'+(libFilter===v?"on":"")+(v==="美食"?" food":"")+'">'+esc(lbl)+'</button>'});
+  fr.innerHTML=h;
 }
 function renderLib(){
   $("leftN").textContent=T.spots.length?(T.spots.length+" 個"):"";
   Array.prototype.forEach.call($("libGrp").children,function(b){b.classList.toggle("on",b.dataset.g===libGroup)});
+  renderLibFilter();
   var b=$("leftBody");
   if(!T.spots.length){b.innerHTML='<p class="hint" style="text-align:center;padding:16px 8px">還沒有景點，從上面新增吧。</p>';return}
-  var planned=plannedSet();
-  var key=libGroup==="cat"?"cat":"area";
-  var order=libGroup==="cat"?CATS.slice():[];
-  var groups={},idx={};
-  T.spots.forEach(function(sp,i){idx[sp.id]=i;var k=sp[key]||"__none";(groups[k]=groups[k]||[]).push({sp:sp,i:i})});
+  var planned=plannedSet(),key=libKey();
+  if(libFilter!==null){
+    var h2="",n=0;
+    T.spots.forEach(function(sp,i){var v=sp[key]||"__none";if(v!==libFilter)return;n++;h2+=spotCardHtml(sp,i,planned[sp.id])});
+    b.innerHTML=(n?'':'<p class="hint" style="text-align:center;padding:16px 8px">這個分類沒有景點。</p>')+h2;
+    return;
+  }
+  var order=libGroup==="cat"?CATS.slice():[],groups={};
+  T.spots.forEach(function(sp,i){var k=sp[key]||"__none";(groups[k]=groups[k]||[]).push({sp:sp,i:i})});
   var keys=Object.keys(groups);
   if(libGroup==="cat"){keys.sort(function(a,b){var ia=order.indexOf(a),ib=order.indexOf(b);if(ia<0)ia=99;if(ib<0)ib=99;return ia-ib})}
   else{keys.sort(function(a,b){return a==="__none"?1:b==="__none"?-1:a.localeCompare(b,"zh-Hant")})}
-  var moveNone=keys.indexOf("__none");if(moveNone>=0){keys.splice(moveNone,1);keys.push("__none")}
+  var mv=keys.indexOf("__none");if(mv>=0){keys.splice(mv,1);keys.push("__none")}
   var h="";
   keys.forEach(function(k){
     var arr=groups[k],label=k==="__none"?(libGroup==="cat"?"未分類":"未分區"):k;
-    h+='<div class="grphd'+(k==="美食"?" food":"")+'">'+esc(label)+'<span class="c">'+arr.length+'</span></div>';
+    h+='<div class="grphd'+(k==="美食"?" food":"")+'" data-fh="'+esc(k)+'">'+esc(label)+'<span class="c">'+arr.length+'</span></div>';
     arr.forEach(function(o){h+=spotCardHtml(o.sp,o.i,planned[o.sp.id])});
   });
   b.innerHTML=h;
 }
-$("libGrp").addEventListener("click",function(e){var g=e.target.closest("[data-g]");if(!g)return;libGroup=g.dataset.g;renderLib()});
+$("libGrp").addEventListener("click",function(e){var g=e.target.closest("[data-g]");if(!g)return;libGroup=g.dataset.g;libFilter=null;renderLib()});
+$("libFilterRow").addEventListener("click",function(e){var f=e.target.closest("[data-f]");if(!f)return;libFilter=f.dataset.f===""?null:f.dataset.f;renderLib()});
+$("leftBody").addEventListener("click",function(e){var hd=e.target.closest(".grphd[data-fh]");if(hd){libFilter=hd.dataset.fh;renderLib()}});
 /* ===== 景點卡編輯器 ===== */
 var CATS=["住宿","景點","體驗","美食","點心","購物"];
 var CAT_COLOR={"美食":"#c8805f","點心":"#d99a73"};
@@ -872,12 +925,48 @@ function catColor(c){return CAT_COLOR[c]||null}
 var spIdx=-1,spCat="",spTab="note";
 function addSpotQuick(){openSpot(-1)}
 $("leftBody").addEventListener("click",function(e){
-  var c=e.target.closest(".spotc");if(!c)return;var i=+c.dataset.i,sp=T.spots[i];
+  var c=e.target.closest(".spotc");if(!c)return;var i=+c.dataset.i;
   if(e.target.closest("[data-edit]")){openSpot(i);return}
-  if(sp&&okLL(sp.lat,sp.lng)&&map){try{map.flyTo([sp.lat,sp.lng],Math.max(map.getZoom(),14),{duration:.6})}catch(_){try{map.setView([sp.lat,sp.lng],14)}catch(e2){}}flashMarker(sp.id);}
-  else toast("這個景點還沒有座標");
+  openSpotCard(i);
 });
 function flashMarker(sid){try{document.querySelectorAll(".mkp .m").forEach(function(el){if(el.dataset.sid===sid){el.classList.add("sel");setTimeout(function(){el.classList.remove("sel")},1400)}})}catch(e){}}
+function flyToSpot(sp){if(sp&&okLL(sp.lat,sp.lng)&&map){try{map.flyTo([sp.lat,sp.lng],Math.max(map.getZoom(),14),{duration:.6})}catch(_){try{map.setView([sp.lat,sp.lng],14)}catch(e2){}}flashMarker(sp.id)}}
+/* 景點詳情卡 */
+var scardTab="note",scardIdx=-1;
+function openSpotCard(i){scardIdx=i;scardTab="note";renderSpotCard();flyToSpot(T.spots[i]);modalOpen("spotCardModal")}
+function renderSpotCard(){
+  var sp=T.spots[scardIdx];if(!sp)return;var cc=catColor(sp.cat);
+  var hero=sp.img?'<div class="scard-hero"><img src="'+esc(sp.img)+'" alt=""></div>':'<div class="scard-hero"'+(cc?' style="background:'+cc+'"':'')+'>'+catEmoji(sp.cat)+'</div>';
+  var meta="";
+  if(sp.area)meta+='<div class="scard-meta"><span class="k">區域</span>'+esc(sp.area)+'</div>';
+  if(sp.addr)meta+='<div class="scard-meta"><span class="k">地址</span>'+esc(sp.addr)+'</div>';
+  if(sp.phone)meta+='<div class="scard-meta"><span class="k">電話</span>'+esc(sp.phone)+'</div>';
+  var links="";
+  if(sp.url)links+='<a href="'+esc(sp.url)+'" target="_blank" rel="noopener">Google 地圖 ↗</a>';
+  if(sp.naver)links+='<a href="'+esc(sp.naver)+'" target="_blank" rel="noopener">第二地圖 ↗</a>';
+  var note=sp.note||"",intro=sp.intro||"",seg="";
+  if(note||intro){
+    seg='<div class="vc-seg" id="scardSeg"><button type="button" data-vt="note" class="'+(scardTab==="note"?"on":"")+'">備註</button><button type="button" data-vt="intro" class="'+(scardTab==="intro"?"on":"")+'">簡介</button></div><div class="scard-txt">'+esc(scardTab==="note"?(note||"（無備註）"):(intro||"（無簡介）"))+'</div>';
+  }
+  $("scardBody").innerHTML=hero+'<div class="scard-body">'+(sp.cat?'<span class="scard-cat"'+(cc?' style="background:'+cc+'"':'')+'>'+esc(sp.cat)+'</span>':'')+
+    '<h3>'+esc(sp.name)+'</h3>'+(sp.oname?'<div class="osub">'+esc(sp.oname)+'</div>':'')+meta+(links?'<div class="scard-links">'+links+'</div>':'')+seg+
+    '<div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" id="scardMap" type="button" style="flex:1">地圖定位</button><button class="btn pri" id="scardEdit" type="button" style="flex:1">編輯</button></div></div>';
+  $("scardEdit").onclick=function(){modalClose("spotCardModal");openSpot(scardIdx)};
+  $("scardMap").onclick=function(){flyToSpot(sp);toast("已定位到地圖")};
+  if($("scardSeg"))Array.prototype.forEach.call($("scardSeg").children,function(btn){btn.onclick=function(){scardTab=btn.dataset.vt;renderSpotCard()}});
+}
+Array.prototype.forEach.call($("spotCardModal").querySelectorAll("[data-close]"),function(el){el.onclick=function(){modalClose("spotCardModal")}});
+/* ===== 拖曳景點進行程 ===== */
+var dragSid=null;
+$("leftBody").addEventListener("dragstart",function(e){var c=e.target.closest(".spotc");if(!c)return;dragSid=c.dataset.sid;c.classList.add("dragging");try{e.dataTransfer.setData("text/plain",dragSid);e.dataTransfer.effectAllowed="copy"}catch(_){}});
+$("leftBody").addEventListener("dragend",function(e){var c=e.target.closest(".spotc");if(c)c.classList.remove("dragging");dragSid=null});
+function addSidToDay(sid,di){if(!sid||!T.days[di])return;if(T.days[di].some(function(it){return it.sid===sid})){toast("這天已經有了");return}T.days[di].push({sid:sid,time:"",end:"",mode:"walk"});save();renderPlan();renderLib();drawMarkers();toast("已加入第 "+(di+1)+" 天")}
+$("pbody").addEventListener("dragover",function(e){if(dragSid&&ptab>=1){e.preventDefault();e.dataTransfer.dropEffect="copy";$("pbody").classList.add("dropok")}});
+$("pbody").addEventListener("dragleave",function(e){if(!$("pbody").contains(e.relatedTarget))$("pbody").classList.remove("dropok")});
+$("pbody").addEventListener("drop",function(e){$("pbody").classList.remove("dropok");if(dragSid&&ptab>=1){e.preventDefault();addSidToDay(dragSid,ptab-1);dragSid=null}});
+$("ptabs").addEventListener("dragover",function(e){var b=e.target.closest(".ptab");if(dragSid&&b&&+b.dataset.t>=1){e.preventDefault();e.dataTransfer.dropEffect="copy";b.classList.add("dropok")}});
+$("ptabs").addEventListener("dragleave",function(e){var b=e.target.closest(".ptab");if(b)b.classList.remove("dropok")});
+$("ptabs").addEventListener("drop",function(e){var b=e.target.closest(".ptab");if(b)b.classList.remove("dropok");if(dragSid&&b){var t=+b.dataset.t;if(t>=1){e.preventDefault();ptab=t;renderPlan();addSidToDay(dragSid,t-1);dragSid=null}}});
 
 function renderCats(){
   $("spCats").innerHTML=CATS.map(function(c){
@@ -1126,6 +1215,7 @@ function planDay(di){
     h+='</ol>';
   }
   h+='<button class="addbtn sm2" id="addToDay" type="button"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>從景點庫加入</button>';
+  h+='<p class="hint" style="text-align:center;margin:8px 0 0;font-size:.78rem">或把左側景點直接拖進來</p>';
   h+='<div class="daydel"><button id="delDay" type="button">刪除第 '+(di+1)+' 天</button></div>';
   return h;
 }
@@ -1150,7 +1240,7 @@ $("pbody").addEventListener("click",function(e){
   if(t.id==="addHotel"){T.hotels=T.hotels||[];T.hotels.push({});save();renderPlan();return}
   if(t.dataset.hdel!=null){T.hotels.splice(+t.dataset.hdel,1);save();renderPlan();return}
   if(t.id==="addToDay"){openPick(di);return}
-  if(t.id==="delDay"){if(T.days.length<=1){toast("至少保留一天");return}if(!confirm("刪除第 "+(di+1)+" 天？"))return;T.days.splice(di,1);if(ptab>T.days.length)ptab=T.days.length;save();renderPlan();drawMarkers();return}
+  if(t.id==="delDay"){if(T.days.length<=1){toast("至少保留一天");return}if(!confirm("刪除第 "+(di+1)+" 天？"))return;T.days.splice(di,1);if(ptab>T.days.length)ptab=T.days.length;save();renderPlan();renderLib();drawMarkers();return}
   if(t.dataset.ledit!=null){var sp=spotById(a[+t.dataset.ledit].sid);if(sp){var gi=T.spots.indexOf(sp);if(gi>=0)openSpot(gi)}return}
   if(t.dataset.up!=null){var i=+t.dataset.up,x=a[i-1];a[i-1]=a[i];a[i]=x;save();renderPlan();drawMarkers();return}
   if(t.dataset.down!=null){var j=+t.dataset.down,y=a[j+1];a[j+1]=a[j];a[j]=y;save();renderPlan();drawMarkers();return}
@@ -1159,7 +1249,7 @@ $("pbody").addEventListener("click",function(e){
 $("pbody").addEventListener("dblclick",function(e){
   var li=e.target.closest("[data-rmdbl]");if(!li)return;
   if(e.target.closest("input")||e.target.closest(".lth"))return;
-  var di=ptab-1;T.days[di].splice(+li.dataset.rmdbl,1);save();renderPlan();drawMarkers();toast("已刪除");
+  var di=ptab-1;T.days[di].splice(+li.dataset.rmdbl,1);save();renderPlan();renderLib();drawMarkers();toast("已刪除");
 });
 $("pbody").addEventListener("change",function(e){
   var t=e.target,d=t.dataset;if(!d||(d.hfrom===undefined&&d.hto===undefined))return;
@@ -1182,7 +1272,7 @@ function openPick(di){
   modalOpen("pickModal");
 }
 $("pickList").addEventListener("click",function(e){var c=e.target.closest("[data-add]");if(!c)return;
-  T.days[pickDay].push({sid:c.dataset.add,time:"",mode:"walk"});save();modalClose("pickModal");renderPlan();drawMarkers();toast("已加入第 "+(pickDay+1)+" 天");
+  T.days[pickDay].push({sid:c.dataset.add,time:"",end:"",mode:"walk"});save();modalClose("pickModal");renderPlan();renderLib();drawMarkers();toast("已加入第 "+(pickDay+1)+" 天");
 });
 Array.prototype.forEach.call($("pickModal").querySelectorAll("[data-close]"),function(el){el.onclick=function(){modalClose("pickModal")}});
 
